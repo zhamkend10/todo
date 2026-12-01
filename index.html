@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Дела</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9EDF2; --paper:#F7F9FB; --ink:#16213A; --muted:#5E6B82; --line:#D3DAE4;
+  --accent:#2340C4; --accent-soft:#DCE3FB; --danger:#C8352E; --warn:#B9770E; --low:#2F7D8C;
+  --done:#8A95A8; --shadow:0 1px 0 rgba(22,33,58,.06);
+  --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:"Unbounded","Onest",system-ui,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1524; --paper:#161E31; --ink:#E6EBF5; --muted:#93A0B8; --line:#2A3550;
+    --accent:#7D93FF; --accent-soft:#24305A; --danger:#FF7A70; --warn:#F2B24C; --low:#5CC3D3;
+    --done:#66728A; --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1524; --paper:#161E31; --ink:#E6EBF5; --muted:#93A0B8; --line:#2A3550;
+  --accent:#7D93FF; --accent-soft:#24305A; --danger:#FF7A70; --warn:#F2B24C; --low:#5CC3D3;
+  --done:#66728A; --shadow:none; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1080px;margin:0 auto;min-height:100vh}
+aside{padding:32px 16px 24px 24px;position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow:auto}
+.brand{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.01em;margin:0 0 28px 8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-group{margin-top:22px;padding-left:8px;color:var(--muted);font-size:13px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.nav-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:15px}
+.nav-btn:hover{background:var(--paper)}
+.nav-btn[aria-current="true"]{background:var(--ink);color:var(--paper)}
+.nav-btn .count{font-size:13px;opacity:.65;font-variant-numeric:tabular-nums}
+.nav-btn .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn{border:0;background:none;color:var(--muted);padding:4px 6px;border-radius:6px;font-size:18px;line-height:1}
+.icon-btn:hover{color:var(--ink);background:var(--paper)}
+.new-list{display:flex;gap:6px;margin-top:6px;padding:0 2px}
+.new-list input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 10px;font-size:14px}
+.status{margin:28px 8px 0;font-size:12.5px;color:var(--muted)}
+
+main{padding:32px 24px 80px;min-width:0}
+.sheet{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);padding:28px 28px 20px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.progress{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;margin-top:8px}
+.bar{height:4px;background:var(--line);border-radius:4px;margin-top:10px;overflow:hidden;width:180px;max-width:100%}
+.bar span{display:block;height:100%;background:var(--accent);transition:width .3s ease}
+.head-tools{display:flex;gap:8px;align-items:center}
+.search{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;width:200px;max-width:50vw;font-size:14px}
+.list-actions{display:flex;gap:4px}
+
+.composer{margin-top:24px;border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg)}
+.composer:focus-within{border-color:var(--accent)}
+.composer .title-in{flex:1 1 220px;min-width:0;border:0;background:none;padding:8px 0;font-size:16px;outline:none}
+.composer select,.composer input[type=date]{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 8px;font-size:13.5px}
+.add-btn{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 16px;font-weight:600;font-size:14.5px}
+:root[data-theme="dark"] .add-btn{color:#0F1524}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .add-btn{color:#0F1524}}
+.hint{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+
+.tasks{list-style:none;margin:18px 0 0;padding:0}
+.task{border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.row{display:flex;align-items:flex-start;gap:12px;padding:12px 2px}
+.check{flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;border:2px solid var(--muted);background:none;display:grid;place-items:center;padding:0;position:relative;transition:border-color .15s,background .15s}
+.check[data-prio="3"]{border-color:var(--danger)}
+.check[data-prio="2"]{border-color:var(--warn)}
+.check[data-prio="1"]{border-color:var(--low)}
+.check:hover{background:var(--accent-soft)}
+.check svg{width:14px;height:14px;opacity:0}
+.task.done .check{background:var(--ink);border-color:var(--ink)}
+.task.done .check svg{opacity:1;color:var(--paper)}
+.task.just-done .check{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.body{flex:1;min-width:0;cursor:pointer}
+.t-title{font-size:16px;overflow-wrap:anywhere}
+.task.done .t-title{color:var(--done);text-decoration:line-through;text-decoration-thickness:1.5px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:3px;font-size:13px;color:var(--muted)}
+.meta .over{color:var(--danger);font-weight:500}
+.meta .today{color:var(--accent);font-weight:500}
+.more{flex:none;opacity:.5}
+.task:hover .more,.task.open .more{opacity:1}
+
+.details{padding:0 2px 16px 36px;display:none}
+.task.open .details{display:block}
+.details label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.details input[type=text],.details textarea,.details select,.details input[type=date]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14.5px}
+.details textarea{min-height:64px;resize:vertical}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.subs{list-style:none;padding:0;margin:4px 0 0}
+.sub{display:flex;gap:10px;align-items:center;padding:4px 0}
+.sub input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);flex:none}
+.sub span{flex:1;font-size:14.5px;overflow-wrap:anywhere}
+.sub.done span{color:var(--done);text-decoration:line-through}
+.sub-add{display:flex;gap:8px;margin-top:4px}
+.sub-add input{flex:1}
+.subs.inline{margin:-6px 0 0;padding:0 2px 10px 36px}
+.subs.inline .sub{padding:3px 0}
+.sub-btn{flex:none;border:1px solid var(--line);background:none;color:var(--muted);border-radius:8px;padding:3px 9px;font-size:13px;opacity:0;transition:opacity .15s}
+.task:hover .sub-btn,.task:focus-within .sub-btn,.task.open .sub-btn{opacity:1}
+.sub-btn:hover{color:var(--ink);border-color:var(--muted)}
+@media (hover:none){.sub-btn{opacity:1}}
+@media (max-width:760px){.subs.inline{padding-left:36px}}
+.d-actions{display:flex;justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap}
+.ghost{border:1px solid var(--line);background:none;border-radius:8px;padding:7px 12px;font-size:14px}
+.ghost:hover{background:var(--bg)}
+.ghost.danger{color:var(--danger)}
+
+.section-toggle{display:flex;align-items:center;gap:8px;margin-top:20px;border:0;background:none;color:var(--muted);font-size:14px;padding:6px 2px;font-weight:500}
+.section-toggle .arrow{transition:transform .2s;display:inline-block}
+.section-toggle[aria-expanded="true"] .arrow{transform:rotate(90deg)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap}
+
+.empty{padding:40px 8px 24px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:4px;font-weight:600}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(calc(100% + 40px));background:var(--ink);color:var(--paper);padding:10px 10px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:14.5px;transition:transform .25s ease;z-index:20;max-width:calc(100% - 32px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast button{border:0;background:var(--paper);color:var(--ink);border-radius:8px;padding:6px 12px;font-weight:600}
+
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;max-height:none;padding:18px 16px 0}
+  .brand{margin:0 0 12px 4px;font-size:20px}
+  .nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav-btn{width:auto;flex:none;border:1px solid var(--line);background:var(--paper);padding:7px 12px}
+  .nav-group{display:none}
+  .new-list{display:none}
+  .status{margin:6px 4px 0}
+  main{padding:14px 12px 80px}
+  .sheet{padding:20px 16px 14px;border-radius:14px}
+  .search{width:100%;max-width:none}
+  .head-tools{width:100%}
+  .grid3{grid-template-columns:1fr 1fr}
+  .details{padding-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.gate[hidden]{display:none}
+.gate-card{width:100%;max-width:440px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 24px;box-shadow:var(--shadow)}
+.gate-brand{margin:0 0 20px}
+.gate-card label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+.gate-card input[type=password],.gate-card input:not([type]){width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px}
+.gate-card .check-line{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:14px}
+.check-line input{accent-color:var(--accent);width:17px;height:17px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:460px){.two{grid-template-columns:1fr}}
+.gate-intro{margin:0 0 4px;color:var(--muted);font-size:14.5px}
+.gate-msg{color:var(--muted)}
+.gate-err{color:var(--danger);font-size:14px;min-height:1.2em;margin:12px 0 4px}
+.add-btn.wide{width:100%;padding:12px}
+.add-btn:disabled{opacity:.6;cursor:wait}
+.link-btn{display:block;margin:14px auto 0;border:0;background:none;color:var(--muted);font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
+.app[hidden]{display:none}
+.side-actions{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:6px 4px 0}
+.side-actions .link-btn{margin:0;padding:4px 4px;text-align:left}
+@media (max-width:760px){.side-actions{flex-direction:row;gap:14px}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="brand gate-brand">Дела</div>
+
+    <div id="gateLoading" class="gate-msg">Загрузка…</div>
+
+    <form id="loginForm" hidden autocomplete="on">
+      <label for="loginPass">Пароль</label>
+      <input id="loginPass" type="password" autocomplete="current-password" required>
+      <label class="check-line"><input type="checkbox" id="loginRemember" checked> Запомнить на этом устройстве</label>
+      <p class="gate-err" id="loginErr" role="alert"></p>
+      <button class="add-btn wide" type="submit" id="loginBtn">Открыть</button>
+      <button class="link-btn" type="button" id="toSetup">Сменить токен или пароль</button>
+    </form>
+
+    <form id="setupForm" hidden autocomplete="off">
+      <p class="gate-intro">Первая настройка. Задачи будут храниться в вашем приватном репозитории на GitHub, а вход — по паролю, который вы придумаете сейчас.</p>
+      <label for="sToken">Токен GitHub</label>
+      <input id="sToken" type="password" required placeholder="github_pat_…" autocomplete="off">
+      <div class="two">
+        <div><label for="sOwner">Ваш логин на GitHub</label><input id="sOwner" required></div>
+        <div><label for="sRepo">Репозиторий для данных</label><input id="sRepo" required value="todo-data"></div>
+      </div>
+      <label for="sSite">Репозиторий этого сайта</label>
+      <input id="sSite" required placeholder="todo">
+      <div class="two">
+        <div><label for="sPass">Придумайте пароль</label><input id="sPass" type="password" required minlength="8" autocomplete="new-password"></div>
+        <div><label for="sPass2">Повторите пароль</label><input id="sPass2" type="password" required minlength="8" autocomplete="new-password"></div>
+      </div>
+      <label class="check-line"><input type="checkbox" id="sRemember" checked> Запомнить на этом устройстве</label>
+      <p class="gate-err" id="setupErr" role="alert"></p>
+      <button class="add-btn wide" type="submit" id="setupBtn">Сохранить и открыть</button>
+      <button class="link-btn" type="button" id="toLogin" hidden>Назад ко входу</button>
+    </form>
+  </div>
+</div>
+<div class="app" id="app" hidden>
+  <aside>
+    <div class="brand">Дела</div>
+    <nav class="nav" id="nav" aria-label="Разделы"></nav>
+    <div class="new-list" id="newListBox" hidden>
+      <input id="newListInput" placeholder="Название списка" maxlength="40">
+    </div>
+    <div class="status" id="status">Загрузка…</div>
+    <div class="side-actions">
+      <button class="link-btn" type="button" id="syncNow">Синхронизировать</button>
+      <button class="link-btn" type="button" id="logout">Выйти</button>
+    </div>
+  </aside>
+  <main>
+    <div class="sheet">
+      <div class="head">
+        <div>
+          <h1 id="viewTitle">Все задачи</h1>
+          <div class="progress" id="progress"></div>
+          <div class="bar"><span id="bar" style="width:0"></span></div>
+        </div>
+        <div class="head-tools">
+          <input class="search" id="search" type="search" placeholder="Поиск" aria-label="Поиск задач">
+          <div class="list-actions" id="listActions"></div>
+        </div>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <input class="title-in" id="newTitle" placeholder="Новая задача…" maxlength="300" aria-label="Новая задача">
+        <input type="date" id="newDue" aria-label="Срок">
+        <select id="newPrio" aria-label="Приоритет">
+          <option value="0">Без приоритета</option>
+          <option value="1">Низкий</option>
+          <option value="2">Средний</option>
+          <option value="3">Высокий</option>
+        </select>
+        <select id="newList" aria-label="Список"></select>
+        <button class="add-btn" type="submit">Добавить</button>
+      </form>
+      <p class="hint">Можно писать прямо в названии: «завтра», «сегодня», «!!!» — высокий приоритет, «!!» — средний, «!» — низкий.</p>
+
+      <ul class="tasks" id="activeList"></ul>
+      <div id="emptyBox"></div>
+
+      <div class="foot" id="doneFoot" hidden>
+        <button class="section-toggle" id="doneToggle" aria-expanded="false" type="button"><span class="arrow">›</span><span id="doneLabel">Выполнено</span></button>
+        <button class="ghost" id="clearDone" type="button">Удалить выполненные</button>
+      </div>
+      <ul class="tasks" id="doneList" hidden></ul>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button id="toastBtn" type="button">Отменить</button></div>
+
+<script>
+(function(){
+"use strict";
+const SESSION_KEY = "todo-gh-session-v1";
+const LS_KEY = "todo-gh-cache-v1";
+const LS_UI = "todo-gh-ui-v1";
+const DATA_PATH = "todo.json";
+const PRIO = ["Без приоритета","Низкий","Средний","Высокий"];
+const MONTHS = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const $id = id => document.getElementById(id);
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const now = () => Date.now();
+const pad = n => String(n).padStart(2,"0");
+const dstr = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayStr = () => dstr(new Date());
+const addDays = n => { const d=new Date(); d.setDate(d.getDate()+n); return dstr(d); };
+
+/* ================= crypto ================= */
+const enc = new TextEncoder(), dec = new TextDecoder();
+function bytesToB64(bytes){ let s=""; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000)); return btoa(s); }
+function b64ToBytes(b64){ const s=atob(b64.replace(/\s/g,"")); const a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
+const utf8ToB64 = str => bytesToB64(enc.encode(str));
+const b64ToUtf8 = b64 => dec.decode(b64ToBytes(b64));
+async function deriveKey(password, salt, iter){
+  const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function encryptJSON(obj, password){
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12)), iter=310000;
+  const key=await deriveKey(password, salt, iter);
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc.encode(JSON.stringify(obj))));
+  return {v:1, kdf:"PBKDF2-SHA256", iter, salt:bytesToB64(salt), iv:bytesToB64(iv), data:bytesToB64(ct)};
+}
+async function decryptJSON(blob, password){
+  const key=await deriveKey(password, b64ToBytes(blob.salt), blob.iter);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM", iv:b64ToBytes(blob.iv)}, key, b64ToBytes(blob.data));
+  return JSON.parse(dec.decode(pt));
+}
+
+/* ================= GitHub API ================= */
+let cfg = null; // {token, owner, repo}
+function gh(path, opts, token){
+  opts = opts || {};
+  return fetch("https://api.github.com"+path, Object.assign({}, opts, {
+    cache:"no-store",
+    headers:Object.assign({
+      "Authorization":"Bearer "+(token||cfg.token),
+      "Accept":"application/vnd.github+json",
+      "X-GitHub-Api-Version":"2022-11-28"
+    }, opts.body ? {"Content-Type":"application/json"} : {})
+  }));
+}
+const enc_ = s => s.split("/").map(encodeURIComponent).join("/");
+
+/* ================= gate ================= */
+function siteGuess(){
+  const h=location.hostname, parts=location.pathname.split("/").filter(Boolean);
+  if(h.endsWith(".github.io")){
+    const owner=h.split(".")[0];
+    const repo = parts.length && !/\.html?$/.test(parts[0]) ? parts[0] : h;
+    return {owner, repo};
+  }
+  return {owner:"", repo:""};
+}
+function show(id){ ["gateLoading","loginForm","setupForm"].forEach(x=>$id(x).hidden = x!==id); }
+let storedConfig = null;
+
+async function boot(){
+  try{
+    const sess = JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+    if(sess && sess.token && sess.owner && sess.repo){ cfg=sess; startApp(); return; }
+  }catch(e){}
+  try{
+    const r = await fetch(new URL("config.json", location.href).href + "?t=" + now(), {cache:"no-store"});
+    if(r.ok){ storedConfig = await r.json(); }
+  }catch(e){}
+  if(storedConfig && storedConfig.data){ show("loginForm"); $id("loginPass").focus(); }
+  else openSetup(false);
+}
+function openSetup(canGoBack){
+  const g=siteGuess();
+  if(!$id("sOwner").value) $id("sOwner").value=g.owner;
+  if(!$id("sSite").value) $id("sSite").value=g.repo;
+  $id("toLogin").hidden=!canGoBack;
+  show("setupForm");
+}
+$id("toSetup").addEventListener("click",()=>openSetup(true));
+$id("toLogin").addEventListener("click",()=>show("loginForm"));
+
+$id("loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const btn=$id("loginBtn"), err=$id("loginErr"); err.textContent=""; btn.disabled=true; btn.textContent="Проверяю…";
+  try{
+    const c = await decryptJSON(storedConfig.data, $id("loginPass").value);
+    cfg = {token:c.token, owner:c.owner, repo:c.repo};
+    if($id("loginRemember").checked) localStorage.setItem(SESSION_KEY, JSON.stringify(cfg));
+    $id("loginPass").value="";
+    startApp();
+  }catch(ex){
+    err.textContent="Неверный пароль.";
+  }finally{ btn.disabled=false; btn.textContent="Открыть"; }
+});
+
+$id("setupForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const err=$id("setupErr"), btn=$id("setupBtn"); err.textContent="";
+  const token=$id("sToken").value.trim(), owner=$id("sOwner").value.trim(), repo=$id("sRepo").value.trim(), site=$id("sSite").value.trim();
+  const p1=$id("sPass").value, p2=$id("sPass2").value;
+  if(p1!==p2){ err.textContent="Пароли не совпадают."; return; }
+  if(p1.length<8){ err.textContent="Пароль должен быть не короче 8 символов."; return; }
+  btn.disabled=true; btn.textContent="Проверяю доступ…";
+  try{
+    const u = await gh("/user", null, token);
+    if(u.status===401){ err.textContent="GitHub не принял токен. Проверьте, что он скопирован целиком и не истёк."; return; }
+    const r = await gh("/repos/"+enc_(owner)+"/"+enc_(repo), null, token);
+    if(!r.ok){ err.textContent="Не вижу репозиторий «"+owner+"/"+repo+"». Проверьте название и что токену дан доступ к нему."; return; }
+    const info = await r.json();
+    if(!info.private && !confirm("Репозиторий «"+repo+"» публичный — задачи сможет прочитать любой. Всё равно продолжить?")) return;
+    if(info.permissions && info.permissions.push===false){ err.textContent="У токена нет права записи в «"+repo+"». Дайте ему Contents: Read and write."; return; }
+
+    btn.textContent="Сохраняю настройки…";
+    const blob = await encryptJSON({token, owner, repo}, p1);
+    const cfgPath="/repos/"+enc_(owner)+"/"+enc_(site)+"/contents/config.json";
+    let sha;
+    const ex = await gh(cfgPath, null, token);
+    if(ex.ok){ sha=(await ex.json()).sha; }
+    const body={message:"Настройки доступа к задачам", content:utf8ToB64(JSON.stringify({app:"todo", data:blob}, null, 1))};
+    if(sha) body.sha=sha;
+    const put = await gh(cfgPath, {method:"PUT", body:JSON.stringify(body)}, token);
+    if(!put.ok){
+      err.textContent = "Не получилось сохранить config.json в «"+owner+"/"+site+"» (код "+put.status+"). Дайте токену доступ Contents: Read and write и к этому репозиторию тоже.";
+      return;
+    }
+    cfg={token, owner, repo};
+    if($id("sRemember").checked) localStorage.setItem(SESSION_KEY, JSON.stringify(cfg));
+    $id("sToken").value=""; $id("sPass").value=""; $id("sPass2").value="";
+    startApp();
+  }catch(ex){
+    err.textContent="Нет связи с GitHub. Проверьте интернет и попробуйте ещё раз.";
+  }finally{ btn.disabled=false; btn.textContent="Сохранить и открыть"; }
+});
+
+function logout(){
+  if(!confirm("Выйти на этом устройстве? Задачи останутся на GitHub.")) return;
+  localStorage.removeItem(SESSION_KEY); localStorage.removeItem(LS_KEY);
+  location.reload();
+}
+
+/* ================= state ================= */
+function freshState(){
+  return { v:2, lists:[{id:"inbox",name:"Входящие",c:0,u:0},{id:"work",name:"Работа",c:1,u:0},{id:"personal",name:"Личное",c:2,u:0}], tasks:[], deleted:{} };
+}
+function normalize(s){
+  if(!s || !Array.isArray(s.tasks) || !Array.isArray(s.lists)) return freshState();
+  if(!s.deleted || typeof s.deleted!=="object") s.deleted={};
+  if(!s.lists.find(l=>l.id==="inbox")) s.lists.unshift({id:"inbox",name:"Входящие",c:0,u:0});
+  s.lists.forEach(l=>{ l.c=Number(l.c)||0; l.u=Number(l.u)||0; });
+  s.tasks.forEach(t=>{
+    if(!Array.isArray(t.subtasks)) t.subtasks=[];
+    if(!t.listId || !s.lists.find(l=>l.id===t.listId)) t.listId="inbox";
+    t.prio=Number(t.prio)||0; t.u=Number(t.u)||0; t.createdAt=Number(t.createdAt)||0;
+  });
+  s.lists.sort((a,b)=> a.id==="inbox"?-1 : b.id==="inbox"?1 : (a.c-b.c) || (a.id<b.id?-1:1));
+  s.tasks.sort((a,b)=>(a.createdAt-b.createdAt) || (a.id<b.id?-1:1));
+  s.v=2;
+  return s;
+}
+function merge(a,b){
+  const del=Object.assign({}, a.deleted);
+  for(const k in b.deleted) del[k]=Math.max(del[k]||0, b.deleted[k]);
+  const pick=(xs,ys)=>{
+    const m=new Map();
+    xs.concat(ys).forEach(x=>{ const p=m.get(x.id); if(!p || (x.u||0)>(p.u||0)) m.set(x.id, x); });
+    return [...m.values()].filter(x=>x.id==="inbox" || !(del[x.id]>=(x.u||0)));
+  };
+  const cutoff=now()-90*864e5;
+  for(const k in del) if(del[k]<cutoff) delete del[k];
+  return normalize(JSON.parse(JSON.stringify({v:2, lists:pick(a.lists,b.lists), tasks:pick(a.tasks,b.tasks), deleted:del})));
+}
+const touch = x => { x.u = now(); };
+
+let state;
+try { state = normalize(JSON.parse(localStorage.getItem(LS_KEY))); } catch(e){ state = freshState(); }
+let ui = { view:"all", showDone:false };
+try { Object.assign(ui, JSON.parse(localStorage.getItem(LS_UI))||{}); } catch(e){}
+let openId=null, query="", justDone=null, focusSub=false;
+
+/* ================= sync ================= */
+let remoteSha=null, syncing=false, again=false, pushTimer=null, pendingRender=false, started=false;
+function setStatus(t){ $id("status").textContent=t; }
+function cacheLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function saveUI(){ try{ localStorage.setItem(LS_UI, JSON.stringify(ui)); }catch(e){} }
+function save(){
+  cacheLocal();
+  setStatus("Сохраняется…");
+  clearTimeout(pushTimer); pushTimer=setTimeout(sync, 700);
+}
+const dataPath = () => "/repos/"+enc_(cfg.owner)+"/"+enc_(cfg.repo)+"/contents/"+DATA_PATH;
+async function pull(){
+  const r = await gh(dataPath()+"?t="+now());
+  if(r.status===404) return null;
+  if(!r.ok) throw {status:r.status};
+  const j = await r.json();
+  if(!j.content) throw {status:413};
+  return {sha:j.sha, state:normalize(JSON.parse(b64ToUtf8(j.content)))};
+}
+function busyEditing(){
+  const a=document.activeElement;
+  return a && a.closest && a.closest(".tasks") && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+}
+function safeRender(){ if(busyEditing()) pendingRender=true; else render(); }
+document.addEventListener("focusout",()=>setTimeout(()=>{ if(pendingRender && !busyEditing()){ pendingRender=false; render(); } },50));
+
+async function sync(){
+  if(!cfg) return;
+  if(syncing){ again=true; return; }
+  syncing=true;
+  try{
+    for(let attempt=0; attempt<4; attempt++){
+      const remote = await pull();
+      const before = JSON.stringify(state);
+      if(remote){ state = merge(state, remote.state); remoteSha = remote.sha; } else remoteSha = null;
+      const after = JSON.stringify(state);
+      if(after!==before){ cacheLocal(); safeRender(); }
+      if(remote && after===JSON.stringify(remote.state)) break;
+      const body = {message:"Обновление задач", content:utf8ToB64(JSON.stringify(state, null, 1))};
+      if(remoteSha) body.sha = remoteSha;
+      const put = await gh(dataPath(), {method:"PUT", body:JSON.stringify(body)});
+      if(put.ok){ const j=await put.json(); remoteSha=j.content && j.content.sha; break; }
+      if(put.status===409 || put.status===422) continue;
+      throw {status:put.status};
+    }
+    const d=new Date();
+    setStatus("Синхронизировано в "+pad(d.getHours())+":"+pad(d.getMinutes()));
+  }catch(e){
+    if(e && e.status===401) setStatus("Токен GitHub больше не действует. Выйдите и настройте доступ заново.");
+    else if(e && (e.status===403 || e.status===404)) setStatus("Нет доступа к репозиторию с задачами. Изменения сохранены на этом устройстве.");
+    else setStatus("Нет связи. Изменения сохранены на этом устройстве и отправятся позже.");
+  }finally{
+    syncing=false;
+    if(again){ again=false; sync(); }
+  }
+}
+
+function startApp(){
+  $id("gate").hidden=true; $id("app").hidden=false;
+  if(started) return; started=true;
+  if(ui.view.startsWith("list:") && !state.lists.find(l=>"list:"+l.id===ui.view)) ui.view="all";
+  render();
+  setStatus("Синхронизация…");
+  sync();
+  setInterval(()=>{ if(document.visibilityState==="visible") sync(); }, 20000);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") sync(); });
+  window.addEventListener("online", sync);
+}
+
+/* ================= helpers ================= */
+function el(tag, props, ...kids){
+  const n=document.createElement(tag);
+  if(props) for(const k in props){
+    const v=props[k];
+    if(k==="class") n.className=v;
+    else if(k==="text") n.textContent=v;
+    else if(k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if(v===true) n.setAttribute(k,"");
+    else if(v!==false && v!=null) n.setAttribute(k,v);
+  }
+  kids.flat().forEach(c=>{ if(c!=null) n.append(c.nodeType?c:document.createTextNode(c)); });
+  return n;
+}
+function listName(id){ const l=state.lists.find(x=>x.id===id); return l?l.name:"Входящие"; }
+function dueInfo(due){
+  if(!due) return null;
+  const t=todayStr(); const [y,m,d]=due.split("-").map(Number);
+  if(due<t) return {text:"Просрочено · "+d+" "+MONTHS[m-1], cls:"over"};
+  if(due===t) return {text:"Сегодня", cls:"today"};
+  if(due===addDays(1)) return {text:"Завтра", cls:""};
+  return {text:d+" "+MONTHS[m-1]+(y!==new Date().getFullYear()?" "+y:""), cls:""};
+}
+function inView(t, view){
+  if(view==="all") return true;
+  if(view==="today") return t.due && t.due<=todayStr();
+  if(view==="upcoming") return !!t.due && t.due>todayStr();
+  if(view.startsWith("list:")) return t.listId===view.slice(5);
+  return true;
+}
+function viewTitle(view){
+  if(view==="all") return "Все задачи";
+  if(view==="today") return "Сегодня";
+  if(view==="upcoming") return "Предстоящие";
+  if(view.startsWith("list:")) return listName(view.slice(5));
+  return "Задачи";
+}
+function sortActive(a,b){
+  const ad=a.due||"9999", bd=b.due||"9999";
+  if(ad!==bd) return ad<bd?-1:1;
+  if(a.prio!==b.prio) return b.prio-a.prio;
+  return a.createdAt-b.createdAt;
+}
+function plural(n, one, few, many){
+  const m10=n%10, m100=n%100;
+  if(m10===1 && m100!==11) return one;
+  if(m10>=2 && m10<=4 && (m100<10||m100>=20)) return few;
+  return many;
+}
+function parseTitle(raw){
+  let title=raw, due=null, prio=null;
+  const m=title.match(/(^|\s)(!{1,3})(?=\s|$)/);
+  if(m){ prio=m[2].length; title=title.replace(m[0]," "); }
+  if(/(^|\s)сегодня(?=\s|$)/i.test(title)){ due=todayStr(); title=title.replace(/(^|\s)сегодня(?=\s|$)/i," "); }
+  else if(/(^|\s)послезавтра(?=\s|$)/i.test(title)){ due=addDays(2); title=title.replace(/(^|\s)послезавтра(?=\s|$)/i," "); }
+  else if(/(^|\s)завтра(?=\s|$)/i.test(title)){ due=addDays(1); title=title.replace(/(^|\s)завтра(?=\s|$)/i," "); }
+  return {title:title.replace(/\s+/g," ").trim(), due, prio};
+}
+
+/* ================= rendering ================= */
+const checkSvg=()=>{ const s=document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 16 16"); s.setAttribute("aria-hidden","true"); const p=document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("d","M3 8.5l3.2 3L13 4.5"); p.setAttribute("fill","none"); p.setAttribute("stroke","currentColor"); p.setAttribute("stroke-width","2.4"); p.setAttribute("stroke-linecap","round"); p.setAttribute("stroke-linejoin","round"); s.append(p); return s; };
+
+function renderNav(){
+  const nav=$id("nav"); nav.replaceChildren();
+  const active=state.tasks.filter(t=>!t.done);
+  const btn=(view,label,count)=>el("button",{class:"nav-btn",type:"button","aria-current":ui.view===view?"true":"false",onclick:()=>{ui.view=view;openId=null;saveUI();render();}},
+    el("span",{class:"name",text:label}), el("span",{class:"count",text:count?String(count):""}));
+  nav.append(
+    btn("all","Все задачи",active.length),
+    btn("today","Сегодня",active.filter(t=>inView(t,"today")).length),
+    btn("upcoming","Предстоящие",active.filter(t=>inView(t,"upcoming")).length),
+    el("div",{class:"nav-group"}, el("span",{text:"Списки"}), el("button",{class:"icon-btn",type:"button","aria-label":"Новый список",title:"Новый список",onclick:toggleNewList},"+"))
+  );
+  state.lists.forEach(l=>nav.append(btn("list:"+l.id,l.name,active.filter(t=>t.listId===l.id).length)));
+  if(window.matchMedia("(max-width:760px)").matches){
+    nav.append(el("button",{class:"nav-btn",type:"button",onclick:()=>{const n=prompt("Название нового списка");if(n&&n.trim())addList(n.trim());}},"+ Список"));
+  }
+}
+function toggleNewList(){ const box=$id("newListBox"); box.hidden=!box.hidden; if(!box.hidden) $id("newListInput").focus(); }
+function addList(name){
+  const maxC=state.lists.reduce((m,l)=>Math.max(m,l.c||0),0);
+  const l={id:uid(),name:name.slice(0,40),c:maxC+1,u:now()}; state.lists.push(l);
+  ui.view="list:"+l.id; saveUI(); save(); render();
+}
+function renderListActions(){
+  const box=$id("listActions"); box.replaceChildren();
+  if(!ui.view.startsWith("list:")) return;
+  const id=ui.view.slice(5);
+  box.append(el("button",{class:"icon-btn",type:"button",title:"Переименовать список","aria-label":"Переименовать список",onclick:()=>{
+    const l=state.lists.find(x=>x.id===id); if(!l) return;
+    const n=prompt("Новое название списка", l.name); if(n&&n.trim()){ l.name=n.trim().slice(0,40); touch(l); save(); render(); }
+  }},"✎"));
+  if(id!=="inbox") box.append(el("button",{class:"icon-btn",type:"button",title:"Удалить список","aria-label":"Удалить список",onclick:()=>{
+    const l=state.lists.find(x=>x.id===id); if(!l) return;
+    const n=state.tasks.filter(t=>t.listId===id).length;
+    if(!confirm("Удалить список «"+l.name+"»?"+(n?" Его задачи ("+n+") переедут во «Входящие».":""))) return;
+    state.tasks.forEach(t=>{ if(t.listId===id){ t.listId="inbox"; touch(t); } });
+    state.lists=state.lists.filter(x=>x.id!==id); state.deleted[id]=now();
+    ui.view="all"; saveUI(); save(); render();
+  }},"🗑"));
+}
+function renderComposerLists(){
+  const sel=$id("newList"); const prev=sel.value; sel.replaceChildren();
+  state.lists.forEach(l=>sel.append(el("option",{value:l.id,text:l.name})));
+  if(ui.view.startsWith("list:")) sel.value=ui.view.slice(5);
+  else if(prev && state.lists.find(l=>l.id===prev)) sel.value=prev;
+  else sel.value="inbox";
+}
+function findTask(id){ return state.tasks.find(x=>x.id===id); }
+
+function taskNode(t){
+  const li=el("li",{class:"task"+(t.done?" done":"")+(openId===t.id?" open":"")+(justDone===t.id?" just-done":""),"data-id":t.id});
+  const check=el("button",{class:"check",type:"button","data-prio":String(t.prio),"aria-label":t.done?"Отметить как невыполненную":"Отметить как выполненную","aria-pressed":t.done?"true":"false",onclick:()=>toggleDone(t.id)}, checkSvg());
+  const meta=el("div",{class:"meta"});
+  const di=dueInfo(t.done?null:t.due); if(di) meta.append(el("span",{class:di.cls,text:di.text}));
+  if(t.prio && !t.done) meta.append(el("span",{text:PRIO[t.prio]+" приоритет"}));
+  if(!ui.view.startsWith("list:")) meta.append(el("span",{text:listName(t.listId)}));
+  if(t.subtasks.length){ const d=t.subtasks.filter(s=>s.done).length; meta.append(el("span",{text:"Подзадачи "+d+"/"+t.subtasks.length})); }
+  if(t.note) meta.append(el("span",{text:"Есть заметка"}));
+  const body=el("div",{class:"body",role:"button",tabindex:"0","aria-expanded":openId===t.id?"true":"false",onclick:()=>toggleOpen(t.id),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggleOpen(t.id);}}},
+    el("div",{class:"t-title",text:t.title}), meta.childNodes.length?meta:null);
+  const more=el("button",{class:"icon-btn more",type:"button","aria-label":"Подробнее",onclick:()=>toggleOpen(t.id)},"⋯");
+  const addSub=el("button",{class:"sub-btn",type:"button",title:"Добавить подзадачу","aria-label":"Добавить подзадачу",onclick:()=>{ openId=t.id; focusSub=true; render(); }},"+ подзадача");
+  li.append(el("div",{class:"row"},check,body,addSub,more));
+  if(openId!==t.id && t.subtasks.length){
+    const inl=el("ul",{class:"subs inline"});
+    t.subtasks.forEach(s=>{
+      const cb=el("input",{type:"checkbox","aria-label":s.title}); cb.checked=!!s.done;
+      cb.addEventListener("change",()=>{ s.done=cb.checked; touch(t); save(); render(); });
+      inl.append(el("li",{class:"sub"+(s.done?" done":"")},cb,el("span",{text:s.title})));
+    });
+    li.append(inl);
+  }
+  if(openId===t.id) li.append(detailsNode(t));
+  return li;
+}
+function detailsNode(t){
+  const id=t.id;
+  const live=()=>findTask(id);
+  const upd=fn=>{ const x=live(); if(!x) return; fn(x); touch(x); save(); render(); };
+  const titleIn=el("input",{type:"text",value:t.title,maxlength:"300"});
+  titleIn.addEventListener("change",()=>{ const v=titleIn.value.trim(); if(v) upd(x=>x.title=v); else titleIn.value=t.title; });
+  const note=el("textarea",{placeholder:"Заметка, ссылки, детали…"}); note.value=t.note||"";
+  note.addEventListener("change",()=>{ const x=live(); if(!x) return; x.note=note.value; touch(x); save(); renderNav(); });
+  const due=el("input",{type:"date",value:t.due||""});
+  due.addEventListener("change",()=>upd(x=>x.due=due.value||null));
+  const prio=el("select",{}); PRIO.forEach((p,i)=>prio.append(el("option",{value:String(i),text:p}))); prio.value=String(t.prio);
+  prio.addEventListener("change",()=>upd(x=>x.prio=Number(prio.value)));
+  const list=el("select",{}); state.lists.forEach(l=>list.append(el("option",{value:l.id,text:l.name}))); list.value=t.listId;
+  list.addEventListener("change",()=>upd(x=>x.listId=list.value));
+
+  const subs=el("ul",{class:"subs"});
+  t.subtasks.forEach(s=>{
+    const cb=el("input",{type:"checkbox","aria-label":s.title}); cb.checked=!!s.done;
+    cb.addEventListener("change",()=>upd(x=>{ const ss=x.subtasks.find(y=>y.id===s.id); if(ss) ss.done=cb.checked; }));
+    subs.append(el("li",{class:"sub"+(s.done?" done":"")},cb,el("span",{text:s.title}),
+      el("button",{class:"icon-btn",type:"button","aria-label":"Удалить подзадачу",onclick:()=>upd(x=>{ x.subtasks=x.subtasks.filter(y=>y.id!==s.id); })},"×")));
+  });
+  const subIn=el("input",{type:"text",placeholder:"Добавить подзадачу и нажать Enter",maxlength:"200"});
+  subIn.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const v=subIn.value.trim(); if(!v) return; focusSub=true; upd(x=>x.subtasks.push({id:uid(),title:v,done:false})); }});
+
+  return el("div",{class:"details"},
+    el("label",{text:"Название"}), titleIn,
+    el("label",{text:"Заметка"}), note,
+    el("div",{class:"grid3"},
+      el("div",{}, el("label",{text:"Срок"}), due),
+      el("div",{}, el("label",{text:"Приоритет"}), prio),
+      el("div",{}, el("label",{text:"Список"}), list)),
+    el("label",{text:"Подзадачи"}), subs, el("div",{class:"sub-add"},subIn),
+    el("div",{class:"d-actions"},
+      el("button",{class:"ghost danger",type:"button",onclick:()=>deleteTask(id)},"Удалить задачу"),
+      el("button",{class:"ghost",type:"button",onclick:()=>{openId=null;render();}},"Свернуть"))
+  );
+}
+function render(){
+  pendingRender=false;
+  $id("viewTitle").textContent=viewTitle(ui.view);
+  renderNav(); renderListActions(); renderComposerLists();
+  if(openId && !findTask(openId)) openId=null;
+  const q=query.toLowerCase();
+  const match=t=>!q || t.title.toLowerCase().includes(q) || (t.note||"").toLowerCase().includes(q) || t.subtasks.some(s=>s.title.toLowerCase().includes(q));
+  const inV=state.tasks.filter(t=>inView(t,ui.view));
+  const active=inV.filter(t=>!t.done && match(t)).sort(sortActive);
+  const done=inV.filter(t=>t.done && match(t)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const total=inV.length, doneCount=inV.filter(t=>t.done).length;
+  $id("progress").textContent = total ? (doneCount+" из "+total+" "+plural(total,"задачи","задач","задач")+" выполнено") : "Пока пусто";
+  $id("bar").style.width = total ? (doneCount/total*100)+"%" : "0";
+  $id("activeList").replaceChildren(...active.map(taskNode));
+  const empty=$id("emptyBox"); empty.replaceChildren();
+  if(!active.length){
+    let head="Здесь ничего нет", sub="Добавьте первую задачу в поле выше.";
+    if(q){ head="Ничего не найдено"; sub="Попробуйте другое слово."; }
+    else if(doneCount && doneCount===total){ head="Всё сделано"; sub="Можно выдохнуть — или добавить что-то новое."; }
+    else if(ui.view==="today"){ head="На сегодня задач нет"; sub="Задачи со сроком на сегодня и просроченные появятся здесь."; }
+    else if(ui.view==="upcoming"){ head="Ничего не запланировано"; sub="Укажите срок у задачи, и она появится здесь."; }
+    empty.append(el("div",{class:"empty"},el("strong",{text:head}),sub));
+  }
+  const foot=$id("doneFoot"), dl=$id("doneList"), tg=$id("doneToggle");
+  foot.hidden=!done.length;
+  $id("doneLabel").textContent="Выполнено ("+done.length+")";
+  tg.setAttribute("aria-expanded",ui.showDone?"true":"false");
+  dl.hidden=!ui.showDone || !done.length;
+  dl.replaceChildren(...(ui.showDone?done.map(taskNode):[]));
+  justDone=null;
+  if(focusSub){ focusSub=false; const n=document.querySelector('.task.open .sub-add input'); if(n){ n.focus(); n.scrollIntoView({block:"nearest"}); } }
+}
+
+/* ================= actions ================= */
+function toggleDone(id){
+  const t=findTask(id); if(!t) return;
+  t.done=!t.done; t.doneAt=t.done?now():null; touch(t);
+  if(t.done){ justDone=id; if(openId===id) openId=null; }
+  save(); render();
+}
+function toggleOpen(id){ openId = openId===id ? null : id; render(); }
+let undoFn=null, toastTimer=null;
+function toast(text, undo){
+  undoFn=undo; $id("toastText").textContent=text; $id("toastBtn").hidden=!undo;
+  const t=$id("toast"); t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.classList.remove("show"); undoFn=null;},5000);
+}
+$id("toastBtn").addEventListener("click",()=>{ if(undoFn) undoFn(); undoFn=null; $id("toast").classList.remove("show"); });
+function restore(tasks){
+  tasks.forEach(t=>{ delete state.deleted[t.id]; t.u=now()+1; state.tasks.push(t); });
+  state=normalize(state); save(); render();
+}
+function deleteTask(id){
+  const t=findTask(id); if(!t) return;
+  state.tasks=state.tasks.filter(x=>x.id!==id); state.deleted[id]=now();
+  openId=null; save(); render();
+  toast("Задача удалена",()=>restore([t]));
+}
+$id("clearDone").addEventListener("click",()=>{
+  const removed=state.tasks.filter(t=>t.done && inView(t,ui.view));
+  if(!removed.length) return;
+  const ids=new Set(removed.map(t=>t.id)), ts=now();
+  state.tasks=state.tasks.filter(t=>!ids.has(t.id)); ids.forEach(i=>state.deleted[i]=ts);
+  save(); render();
+  toast("Удалено: "+removed.length,()=>restore(removed));
+});
+$id("doneToggle").addEventListener("click",()=>{ ui.showDone=!ui.showDone; saveUI(); render(); });
+$id("composer").addEventListener("submit",e=>{
+  e.preventDefault();
+  const tIn=$id("newTitle"), dIn=$id("newDue"), pIn=$id("newPrio"), lIn=$id("newList");
+  const p=parseTitle(tIn.value); if(!p.title){ tIn.focus(); return; }
+  const due=dIn.value || p.due || (ui.view==="today"?todayStr():null);
+  const prio=Number(pIn.value) || p.prio || 0;
+  const ts=now();
+  state.tasks.push({id:uid(),title:p.title,note:"",done:false,doneAt:null,createdAt:ts,u:ts,due,prio,listId:lIn.value||"inbox",subtasks:[]});
+  tIn.value=""; dIn.value=""; pIn.value="0";
+  save(); render(); tIn.focus();
+});
+$id("newListInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){ const v=e.target.value.trim(); if(v){ addList(v); e.target.value=""; $id("newListBox").hidden=true; } }
+  if(e.key==="Escape"){ $id("newListBox").hidden=true; }
+});
+$id("search").addEventListener("input",e=>{ query=e.target.value.trim(); render(); });
+$id("syncNow").addEventListener("click",()=>{ setStatus("Синхронизация…"); sync(); });
+$id("logout").addEventListener("click",logout);
+document.addEventListener("keydown",e=>{
+  if($id("app").hidden) return;
+  if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $id("newTitle").focus(); }
+  if(e.key==="Escape" && openId){ openId=null; render(); }
+});
+window.matchMedia("(max-width:760px)").addEventListener("change",()=>{ if(started) renderNav(); });
+
+if(!window.crypto || !crypto.subtle){
+  $id("gateLoading").textContent="Этот браузер не поддерживает шифрование. Откройте сайт по https.";
+} else boot();
+})();
+</script>
+</body>
+</html>
