@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Дела</title>
+<title>Tasks</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Дела">
+<meta name="apple-mobile-web-app-title" content="Tasks">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2383E2">
@@ -114,7 +114,7 @@ h1{font-weight:700;font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0
 .composer select:hover,.composer input[type=date]:hover{background:var(--active)}
 .add-btn{border:0;background:var(--accent);color:#fff;border-radius:6px;padding:5px 12px;font-weight:500;font-size:14px}
 .add-btn:hover{background:var(--accent-hover)}
-/* date field дд.мм.гггг */
+/* date field dd.mm.yyyy */
 .datef{position:relative;display:inline-flex;align-items:center;gap:0;border-radius:4px}
 .datef:hover{background:var(--active)}
 .datef .date-txt{border:0;background:none;width:92px;padding:3px 2px 3px 6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;outline:none}
@@ -305,51 +305,51 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 <body>
 <div class="gate" id="gate">
   <div class="gate-card">
-    <div class="brand gate-brand">Дела</div>
+    <div class="brand gate-brand">Tasks</div>
 
-    <div id="gateLoading" class="gate-msg">Загрузка…</div>
+    <div id="gateLoading" class="gate-msg">Loading…</div>
 
     <form id="loginForm" hidden autocomplete="on">
-      <label for="loginPass">Пароль</label>
+      <label for="loginPass">Password</label>
       <input id="loginPass" type="password" autocomplete="current-password" required>
-      <label class="check-line"><input type="checkbox" id="loginRemember" checked> Запомнить на этом устройстве</label>
+      <label class="check-line"><input type="checkbox" id="loginRemember" checked> Remember on this device</label>
       <p class="gate-err" id="loginErr" role="alert"></p>
-      <button class="add-btn wide" type="submit" id="loginBtn">Открыть</button>
-      <button class="link-btn" type="button" id="toSetup">Сменить токен или пароль</button>
+      <button class="add-btn wide" type="submit" id="loginBtn">Open</button>
+      <button class="link-btn" type="button" id="toSetup">Change token or password</button>
     </form>
 
     <form id="setupForm" hidden autocomplete="off">
-      <p class="gate-intro">Первая настройка. Задачи будут храниться в вашем приватном репозитории на GitHub, а вход — по паролю, который вы придумаете сейчас.</p>
-      <label for="sToken">Токен GitHub</label>
+      <p class="gate-intro">First-time setup. Your tasks will be stored in your private GitHub repository, and you will sign in with a password you choose now.</p>
+      <label for="sToken">GitHub token</label>
       <input id="sToken" type="password" required placeholder="github_pat_…" autocomplete="off">
       <div class="two">
-        <div><label for="sOwner">Ваш логин на GitHub</label><input id="sOwner" required></div>
-        <div><label for="sRepo">Репозиторий для данных</label><input id="sRepo" required value="todo-data"></div>
+        <div><label for="sOwner">Your GitHub username</label><input id="sOwner" required></div>
+        <div><label for="sRepo">Data repository</label><input id="sRepo" required value="todo-data"></div>
       </div>
-      <label for="sSite">Репозиторий этого сайта</label>
+      <label for="sSite">This site's repository</label>
       <input id="sSite" required placeholder="todo">
       <div class="two">
-        <div><label for="sPass">Придумайте пароль</label><input id="sPass" type="password" required minlength="8" autocomplete="new-password"></div>
-        <div><label for="sPass2">Повторите пароль</label><input id="sPass2" type="password" required minlength="8" autocomplete="new-password"></div>
+        <div><label for="sPass">Choose a password</label><input id="sPass" type="password" required minlength="8" autocomplete="new-password"></div>
+        <div><label for="sPass2">Repeat password</label><input id="sPass2" type="password" required minlength="8" autocomplete="new-password"></div>
       </div>
-      <label class="check-line"><input type="checkbox" id="sRemember" checked> Запомнить на этом устройстве</label>
+      <label class="check-line"><input type="checkbox" id="sRemember" checked> Remember on this device</label>
       <p class="gate-err" id="setupErr" role="alert"></p>
-      <button class="add-btn wide" type="submit" id="setupBtn">Сохранить и открыть</button>
-      <button class="link-btn" type="button" id="toLogin" hidden>Назад ко входу</button>
+      <button class="add-btn wide" type="submit" id="setupBtn">Save and open</button>
+      <button class="link-btn" type="button" id="toLogin" hidden>Back to sign in</button>
     </form>
   </div>
 </div>
 <div class="app" id="app" hidden>
   <aside>
-    <div class="brand">Дела</div>
-    <nav class="nav" id="nav" aria-label="Разделы"></nav>
+    <div class="brand">Tasks</div>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
     <div class="new-list" id="newListBox" hidden>
-      <input id="newListInput" placeholder="Название списка" maxlength="40">
+      <input id="newListInput" placeholder="List name" maxlength="40">
     </div>
-    <div class="status" id="status">Загрузка…</div>
+    <div class="status" id="status">Loading…</div>
     <div class="side-actions">
-      <button class="link-btn" type="button" id="syncNow">Синхронизировать</button>
-      <button class="link-btn" type="button" id="logout">Выйти</button>
+      <button class="link-btn" type="button" id="syncNow">Sync now</button>
+      <button class="link-btn" type="button" id="logout">Sign out</button>
     </div>
   </aside>
   <main>
@@ -357,33 +357,33 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
       <div class="page-icon" id="pageIcon" aria-hidden="true">📋</div>
       <div class="head">
         <div>
-          <h1 id="viewTitle">Все задачи</h1>
+          <h1 id="viewTitle">All tasks</h1>
           <div class="progress" id="progress"></div>
           <div class="bar"><span id="bar" style="width:0"></span></div>
         </div>
         <div class="head-tools">
-          <input class="search" id="search" type="search" placeholder="Поиск" aria-label="Поиск задач">
+          <input class="search" id="search" type="search" placeholder="Search" aria-label="Search tasks">
           <div class="list-actions" id="listActions"></div>
         </div>
       </div>
-      <div class="views task-only" role="tablist" aria-label="Вид">
-        <button type="button" role="tab" data-layout="list" aria-selected="true">☰ Список</button>
-        <button type="button" role="tab" data-layout="board" aria-selected="false">▦ Доска</button>
+      <div class="views task-only" role="tablist" aria-label="View">
+        <button type="button" role="tab" data-layout="list" aria-selected="true">☰ List</button>
+        <button type="button" role="tab" data-layout="board" aria-selected="false">▦ Board</button>
       </div>
 
       <form class="composer task-only" id="composer" autocomplete="off">
-        <input class="title-in" id="newTitle" placeholder="Новая задача…" maxlength="300" aria-label="Новая задача">
+        <input class="title-in" id="newTitle" placeholder="New task…" maxlength="300" aria-label="New task">
         <span id="newDueBox"></span>
-        <select id="newPrio" aria-label="Приоритет">
-          <option value="0">Без приоритета</option>
-          <option value="1">Низкий</option>
-          <option value="2">Средний</option>
-          <option value="3">Высокий</option>
+        <select id="newPrio" aria-label="Priority">
+          <option value="0">No priority</option>
+          <option value="1">Low</option>
+          <option value="2">Medium</option>
+          <option value="3">High</option>
         </select>
-        <select id="newList" aria-label="Список"></select>
-        <button class="add-btn" type="submit">Добавить</button>
+        <select id="newList" aria-label="List"></select>
+        <button class="add-btn" type="submit">Add</button>
       </form>
-      <p class="hint task-only">Можно писать прямо в названии: «завтра», «сегодня», «!!!» — высокий приоритет, «!!» — средний, «!» — низкий. Вставьте список — каждая строка станет отдельной задачей.</p>
+      <p class="hint task-only">Type right in the title: “today”, “tomorrow”, “!!!” for high priority, “!!” medium, “!” low. Paste a list and each line becomes its own task.</p>
 
       <div class="board" id="board" hidden></div>
       <div id="listWrap">
@@ -391,8 +391,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
       <div id="emptyBox"></div>
 
       <div class="foot" id="doneFoot" hidden>
-        <button class="section-toggle" id="doneToggle" aria-expanded="false" type="button"><span class="arrow">›</span><span id="doneLabel">Выполнено</span></button>
-        <button class="ghost" id="clearDone" type="button">Удалить выполненные</button>
+        <button class="section-toggle" id="doneToggle" aria-expanded="false" type="button"><span class="arrow">›</span><span id="doneLabel">Completed</span></button>
+        <button class="ghost" id="clearDone" type="button">Delete completed</button>
       </div>
       <ul class="tasks" id="doneList" hidden></ul>
       </div>
@@ -400,7 +400,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
     </div>
   </main>
 </div>
-<div class="toast" id="toast" role="status"><span id="toastText"></span><button id="toastBtn" type="button">Отменить</button></div>
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button id="toastBtn" type="button">Undo</button></div>
 
 <script>
 (function(){
@@ -409,8 +409,8 @@ const SESSION_KEY = "todo-gh-session-v1";
 const LS_KEY = "todo-gh-cache-v1";
 const LS_UI = "todo-gh-ui-v1";
 const DATA_PATH = "todo.json";
-const PRIO = ["Без приоритета","Низкий","Средний","Высокий"];
-const MONTHS = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const PRIO = ["No priority","Low","Medium","High"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $id = id => document.getElementById(id);
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
@@ -501,7 +501,7 @@ $id("toLogin").addEventListener("click",()=>show("loginForm"));
 
 $id("loginForm").addEventListener("submit", async e=>{
   e.preventDefault();
-  const btn=$id("loginBtn"), err=$id("loginErr"); err.textContent=""; btn.disabled=true; btn.textContent="Проверяю…";
+  const btn=$id("loginBtn"), err=$id("loginErr"); err.textContent=""; btn.disabled=true; btn.textContent="Checking…";
   try{
     const c = await decryptJSON(storedConfig.data, $id("loginPass").value);
     cfg = {token:c.token, owner:c.owner, repo:c.repo};
@@ -509,8 +509,8 @@ $id("loginForm").addEventListener("submit", async e=>{
     $id("loginPass").value="";
     startApp();
   }catch(ex){
-    err.textContent="Неверный пароль.";
-  }finally{ btn.disabled=false; btn.textContent="Открыть"; }
+    err.textContent="Wrong password.";
+  }finally{ btn.disabled=false; btn.textContent="Open"; }
 });
 
 $id("setupForm").addEventListener("submit", async e=>{
@@ -518,29 +518,29 @@ $id("setupForm").addEventListener("submit", async e=>{
   const err=$id("setupErr"), btn=$id("setupBtn"); err.textContent="";
   const token=$id("sToken").value.trim(), owner=$id("sOwner").value.trim(), repo=$id("sRepo").value.trim(), site=$id("sSite").value.trim();
   const p1=$id("sPass").value, p2=$id("sPass2").value;
-  if(p1!==p2){ err.textContent="Пароли не совпадают."; return; }
-  if(p1.length<8){ err.textContent="Пароль должен быть не короче 8 символов."; return; }
-  btn.disabled=true; btn.textContent="Проверяю доступ…";
+  if(p1!==p2){ err.textContent="Passwords do not match."; return; }
+  if(p1.length<8){ err.textContent="Password must be at least 8 characters."; return; }
+  btn.disabled=true; btn.textContent="Checking access…";
   try{
     const u = await gh("/user", null, token);
-    if(u.status===401){ err.textContent="GitHub не принял токен. Проверьте, что он скопирован целиком и не истёк."; return; }
+    if(u.status===401){ err.textContent="GitHub rejected the token. Make sure it was copied in full and has not expired."; return; }
     const r = await gh("/repos/"+enc_(owner)+"/"+enc_(repo), null, token);
-    if(!r.ok){ err.textContent="Не вижу репозиторий «"+owner+"/"+repo+"». Проверьте название и что токену дан доступ к нему."; return; }
+    if(!r.ok){ err.textContent="Can't see the repository “"+owner+"/"+repo+"”. Check the name and that the token has access to it."; return; }
     const info = await r.json();
-    if(!info.private && !confirm("Репозиторий «"+repo+"» публичный — задачи сможет прочитать любой. Всё равно продолжить?")) return;
-    if(info.permissions && info.permissions.push===false){ err.textContent="У токена нет права записи в «"+repo+"». Дайте ему Contents: Read and write."; return; }
+    if(!info.private && !confirm("The repository “"+repo+"” is public, so anyone could read your tasks. Continue anyway?")) return;
+    if(info.permissions && info.permissions.push===false){ err.textContent="The token can't write to “"+repo+"”. Give it Contents: Read and write."; return; }
 
-    btn.textContent="Сохраняю настройки…";
+    btn.textContent="Saving settings…";
     const blob = await encryptJSON({token, owner, repo}, p1);
     const cfgPath="/repos/"+enc_(owner)+"/"+enc_(site)+"/contents/config.json";
     let sha;
     const ex = await gh(cfgPath, null, token);
     if(ex.ok){ sha=(await ex.json()).sha; }
-    const body={message:"Настройки доступа к задачам", content:utf8ToB64(JSON.stringify({app:"todo", data:blob}, null, 1))};
+    const body={message:"Task access settings", content:utf8ToB64(JSON.stringify({app:"todo", data:blob}, null, 1))};
     if(sha) body.sha=sha;
     const put = await gh(cfgPath, {method:"PUT", body:JSON.stringify(body)}, token);
     if(!put.ok){
-      err.textContent = "Не получилось сохранить config.json в «"+owner+"/"+site+"» (код "+put.status+"). Дайте токену доступ Contents: Read and write и к этому репозиторию тоже.";
+      err.textContent = "Couldn't save config.json to “"+owner+"/"+site+"” (code "+put.status+"). Give the token Contents: Read and write access to this repository too.";
       return;
     }
     cfg={token, owner, repo};
@@ -548,26 +548,27 @@ $id("setupForm").addEventListener("submit", async e=>{
     $id("sToken").value=""; $id("sPass").value=""; $id("sPass2").value="";
     startApp();
   }catch(ex){
-    err.textContent="Нет связи с GitHub. Проверьте интернет и попробуйте ещё раз.";
-  }finally{ btn.disabled=false; btn.textContent="Сохранить и открыть"; }
+    err.textContent="Can't reach GitHub. Check your connection and try again.";
+  }finally{ btn.disabled=false; btn.textContent="Save and open"; }
 });
 
 function logout(){
-  if(!confirm("Выйти на этом устройстве? Задачи останутся на GitHub.")) return;
+  if(!confirm("Sign out on this device? Your tasks stay on GitHub.")) return;
   localStorage.removeItem(SESSION_KEY); localStorage.removeItem(LS_KEY);
   location.reload();
 }
 
 /* ================= state ================= */
 function freshState(){
-  return { v:2, lists:[{id:"work",name:"Работа",c:0,u:0}], tasks:[], notes:[], deleted:{} };
+  return { v:2, lists:[{id:"work",name:"Work",c:0,u:0}], tasks:[], notes:[], deleted:{} };
 }
 function normalize(s){
   if(!s || !Array.isArray(s.tasks) || !Array.isArray(s.lists)) return freshState();
   if(!s.deleted || typeof s.deleted!=="object") s.deleted={};
-  // Только рабочие списки: «Входящие» и «Личное» убраны, их задачи переезжают в «Работа».
+  // Work lists only: "Inbox" and "Personal" are gone; their tasks move to "Work".
   s.lists=s.lists.filter(l=>l && l.id!=="inbox" && l.id!=="personal");
-  if(!s.lists.find(l=>l.id==="work")) s.lists.unshift({id:"work",name:"Работа",c:0,u:0});
+  if(!s.lists.find(l=>l.id==="work")) s.lists.unshift({id:"work",name:"Work",c:0,u:0});
+  s.lists.forEach(l=>{ if(l.id==="work" && l.name==="Работа") l.name="Work"; });
   if(!Array.isArray(s.notes)) s.notes=[];
   s.notes=s.notes.filter(n=>n && n.id);
   s.notes.forEach(n=>{ n.title=String(n.title||""); n.body=String(n.body||""); n.u=Number(n.u)||0; n.createdAt=Number(n.createdAt)||0; });
@@ -610,7 +611,7 @@ function cacheLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state));
 function saveUI(){ try{ localStorage.setItem(LS_UI, JSON.stringify(ui)); }catch(e){} }
 function save(){
   cacheLocal();
-  setStatus("Сохраняется…");
+  setStatus("Saving…");
   clearTimeout(pushTimer); pushTimer=setTimeout(sync, 700);
 }
 const dataPath = () => "/repos/"+enc_(cfg.owner)+"/"+enc_(cfg.repo)+"/contents/"+DATA_PATH;
@@ -642,7 +643,7 @@ async function sync(){
       const after = JSON.stringify(state);
       if(after!==before){ cacheLocal(); safeRender(); }
       if(remote && after===JSON.stringify(remote.state)) break;
-      const body = {message:"Обновление задач", content:utf8ToB64(JSON.stringify(state, null, 1))};
+      const body = {message:"Update tasks", content:utf8ToB64(JSON.stringify(state, null, 1))};
       if(remoteSha) body.sha = remoteSha;
       const put = await gh(dataPath(), {method:"PUT", body:JSON.stringify(body)});
       if(put.ok){ const j=await put.json(); remoteSha=j.content && j.content.sha; break; }
@@ -650,11 +651,11 @@ async function sync(){
       throw {status:put.status};
     }
     const d=new Date();
-    setStatus("Синхронизировано в "+pad(d.getHours())+":"+pad(d.getMinutes()));
+    setStatus("Synced at "+pad(d.getHours())+":"+pad(d.getMinutes()));
   }catch(e){
-    if(e && e.status===401) setStatus("Токен GitHub больше не действует. Выйдите и настройте доступ заново.");
-    else if(e && (e.status===403 || e.status===404)) setStatus("Нет доступа к репозиторию с задачами. Изменения сохранены на этом устройстве.");
-    else setStatus("Нет связи. Изменения сохранены на этом устройстве и отправятся позже.");
+    if(e && e.status===401) setStatus("The GitHub token no longer works. Sign out and set up access again.");
+    else if(e && (e.status===403 || e.status===404)) setStatus("No access to the tasks repository. Changes are saved on this device.");
+    else setStatus("Offline. Changes are saved on this device and will sync later.");
   }finally{
     syncing=false;
     if(again){ again=false; sync(); }
@@ -666,7 +667,7 @@ function startApp(){
   if(started) return; started=true;
   if(ui.view.startsWith("list:") && !state.lists.find(l=>"list:"+l.id===ui.view)) ui.view="all";
   render();
-  setStatus("Синхронизация…");
+  setStatus("Syncing…");
   sync();
   setInterval(()=>{ if(document.visibilityState==="visible") sync(); }, 20000);
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") sync(); });
@@ -674,15 +675,15 @@ function startApp(){
 }
 
 /* ================= helpers ================= */
-/* Поле даты в формате дд.мм.гггг: текст с маской + кнопка календаря.
-   Скрытый input[type=date] хранит значение в ISO (гггг-мм-дд) и открывает системный календарь. */
+/* Date field in dd.mm.yyyy: masked text input + calendar button.
+   A hidden input[type=date] holds the ISO value (yyyy-mm-dd) and opens the system date picker. */
 function dateField(iso, onCommit, label){
   const wrap=el("span",{class:"datef"});
-  const txt=el("input",{type:"text",class:"date-txt",placeholder:"дд.мм.гггг",inputmode:"numeric",maxlength:"10",autocomplete:"off","aria-label":label||"Срок"});
+  const txt=el("input",{type:"text",class:"date-txt",placeholder:"dd.mm.yyyy",inputmode:"numeric",maxlength:"10",autocomplete:"off","aria-label":label||"Due date"});
   const pick=el("input",{type:"date",class:"date-pick",tabindex:"-1","aria-hidden":"true"});
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("viewBox","0 0 16 16"); svg.setAttribute("aria-hidden","true");
   svg.innerHTML='<rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 6.5h12M5 1.8v2.6M11 1.8v2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>';
-  const btn=el("button",{type:"button",class:"date-btn",title:"Выбрать в календаре","aria-label":"Выбрать дату в календаре"},svg);
+  const btn=el("button",{type:"button",class:"date-btn",title:"Pick from calendar","aria-label":"Pick a date from the calendar"},svg);
   let cur=iso||"";
   const set=v=>{ cur=v||""; pick.value=cur; txt.value=isoToRu(cur); txt.classList.remove("bad"); };
   const commit=v=>{ v=v||""; if(v===cur){ set(v); return; } set(v); if(onCommit) onCommit(cur||null); };
@@ -729,13 +730,13 @@ function el(tag, props, ...kids){
   kids.flat().forEach(c=>{ if(c!=null) n.append(c.nodeType?c:document.createTextNode(c)); });
   return n;
 }
-function listName(id){ const l=state.lists.find(x=>x.id===id); return l?l.name:"Работа"; }
+function listName(id){ const l=state.lists.find(x=>x.id===id); return l?l.name:"Work"; }
 function dueInfo(due){
   if(!due) return null;
   const t=todayStr(); const [y,m,d]=due.split("-").map(Number);
-  if(due<t) return {text:"Просрочено · "+isoToRu(due), cls:"over"};
-  if(due===t) return {text:"Сегодня", cls:"today"};
-  if(due===addDays(1)) return {text:"Завтра", cls:""};
+  if(due<t) return {text:"Overdue · "+isoToRu(due), cls:"over"};
+  if(due===t) return {text:"Today", cls:"today"};
+  if(due===addDays(1)) return {text:"Tomorrow", cls:""};
   return {text:isoToRu(due), cls:""};
 }
 function inView(t, view){
@@ -746,12 +747,12 @@ function inView(t, view){
   return true;
 }
 function viewTitle(view){
-  if(view==="all") return "Все задачи";
-  if(view==="today") return "Сегодня";
-  if(view==="upcoming") return "Предстоящие";
-  if(view==="notes") return "Заметки";
+  if(view==="all") return "All tasks";
+  if(view==="today") return "Today";
+  if(view==="upcoming") return "Upcoming";
+  if(view==="notes") return "Notes";
   if(view.startsWith("list:")) return listName(view.slice(5));
-  return "Задачи";
+  return "Tasks";
 }
 function sortActive(a,b){
   const ad=a.due||"9999", bd=b.due||"9999";
@@ -759,19 +760,14 @@ function sortActive(a,b){
   if(a.prio!==b.prio) return b.prio-a.prio;
   return a.createdAt-b.createdAt;
 }
-function plural(n, one, few, many){
-  const m10=n%10, m100=n%100;
-  if(m10===1 && m100!==11) return one;
-  if(m10>=2 && m10<=4 && (m100<10||m100>=20)) return few;
-  return many;
-}
+function plural(n, one, few, many){ return n===1 ? one : many; }
 function parseTitle(raw){
   let title=raw, due=null, prio=null;
   const m=title.match(/(^|\s)(!{1,3})(?=\s|$)/);
   if(m){ prio=m[2].length; title=title.replace(m[0]," "); }
-  if(/(^|\s)сегодня(?=\s|$)/i.test(title)){ due=todayStr(); title=title.replace(/(^|\s)сегодня(?=\s|$)/i," "); }
-  else if(/(^|\s)послезавтра(?=\s|$)/i.test(title)){ due=addDays(2); title=title.replace(/(^|\s)послезавтра(?=\s|$)/i," "); }
-  else if(/(^|\s)завтра(?=\s|$)/i.test(title)){ due=addDays(1); title=title.replace(/(^|\s)завтра(?=\s|$)/i," "); }
+  if(/(^|\s)today(?=\s|$)/i.test(title)){ due=todayStr(); title=title.replace(/(^|\s)today(?=\s|$)/i," "); }
+  else if(/(^|\s)day after tomorrow(?=\s|$)/i.test(title)){ due=addDays(2); title=title.replace(/(^|\s)day after tomorrow(?=\s|$)/i," "); }
+  else if(/(^|\s)tomorrow(?=\s|$)/i.test(title)){ due=addDays(1); title=title.replace(/(^|\s)tomorrow(?=\s|$)/i," "); }
   return {title:title.replace(/\s+/g," ").trim(), due, prio};
 }
 
@@ -784,15 +780,15 @@ function renderNav(){
   const btn=(view,label,count)=>el("button",{class:"nav-btn",type:"button","aria-current":ui.view===view?"true":"false",onclick:()=>{closeNote();ui.view=view;openId=null;saveUI();render();}},
     el("span",{class:"name",text:label}), el("span",{class:"count",text:count?String(count):""}));
   nav.append(
-    btn("all","Все задачи",active.length),
-    btn("today","Сегодня",active.filter(t=>inView(t,"today")).length),
-    btn("upcoming","Предстоящие",active.filter(t=>inView(t,"upcoming")).length),
-    btn("notes","Заметки",state.notes.filter(n=>!isEmptyNote(n)).length),
-    el("div",{class:"nav-group"}, el("span",{text:"Списки"}), el("button",{class:"icon-btn",type:"button","aria-label":"Новый список",title:"Новый список",onclick:toggleNewList},"+"))
+    btn("all","All tasks",active.length),
+    btn("today","Today",active.filter(t=>inView(t,"today")).length),
+    btn("upcoming","Upcoming",active.filter(t=>inView(t,"upcoming")).length),
+    btn("notes","Notes",state.notes.filter(n=>!isEmptyNote(n)).length),
+    el("div",{class:"nav-group"}, el("span",{text:"Lists"}), el("button",{class:"icon-btn",type:"button","aria-label":"New list",title:"New list",onclick:toggleNewList},"+"))
   );
   state.lists.forEach(l=>nav.append(btn("list:"+l.id,l.name,active.filter(t=>t.listId===l.id).length)));
   if(window.matchMedia("(max-width:760px)").matches){
-    nav.append(el("button",{class:"nav-btn",type:"button",onclick:()=>{const n=prompt("Название нового списка");if(n&&n.trim())addList(n.trim());}},"+ Список"));
+    nav.append(el("button",{class:"nav-btn",type:"button",onclick:()=>{const n=prompt("New list name");if(n&&n.trim())addList(n.trim());}},"+ List"));
   }
 }
 function toggleNewList(){ const box=$id("newListBox"); box.hidden=!box.hidden; if(!box.hidden) $id("newListInput").focus(); }
@@ -805,14 +801,14 @@ function renderListActions(){
   const box=$id("listActions"); box.replaceChildren();
   if(!ui.view.startsWith("list:")) return;
   const id=ui.view.slice(5);
-  box.append(el("button",{class:"icon-btn",type:"button",title:"Переименовать список","aria-label":"Переименовать список",onclick:()=>{
+  box.append(el("button",{class:"icon-btn",type:"button",title:"Rename list","aria-label":"Rename list",onclick:()=>{
     const l=state.lists.find(x=>x.id===id); if(!l) return;
-    const n=prompt("Новое название списка", l.name); if(n&&n.trim()){ l.name=n.trim().slice(0,40); touch(l); save(); render(); }
+    const n=prompt("New list name", l.name); if(n&&n.trim()){ l.name=n.trim().slice(0,40); touch(l); save(); render(); }
   }},"✎"));
-  if(id!=="work") box.append(el("button",{class:"icon-btn",type:"button",title:"Удалить список","aria-label":"Удалить список",onclick:()=>{
+  if(id!=="work") box.append(el("button",{class:"icon-btn",type:"button",title:"Delete list","aria-label":"Delete list",onclick:()=>{
     const l=state.lists.find(x=>x.id===id); if(!l) return;
     const n=state.tasks.filter(t=>t.listId===id).length;
-    if(!confirm("Удалить список «"+l.name+"»?"+(n?" Его задачи ("+n+") переедут в «Работа».":""))) return;
+    if(!confirm("Delete the list “"+l.name+"”?"+(n?" Its tasks ("+n+") will move to “"+listName("work")+"”.":""))) return;
     state.tasks.forEach(t=>{ if(t.listId===id){ t.listId="work"; touch(t); } });
     state.lists=state.lists.filter(x=>x.id!==id); state.deleted[id]=now();
     ui.view="all"; saveUI(); save(); render();
@@ -830,22 +826,22 @@ function findTask(id){ return state.tasks.find(x=>x.id===id); }
 
 function metaNode(t, showStatus){
   const meta=el("div",{class:"meta"});
-  if(showStatus && t.doing && !t.done) meta.append(el("span",{class:"tag status s-doing",text:"В работе"}));
+  if(showStatus && t.doing && !t.done) meta.append(el("span",{class:"tag status s-doing",text:"In progress"}));
   const di=dueInfo(t.done?null:t.due); if(di) meta.append(el("span",{class:"tag "+(di.cls||"date"),text:di.text}));
   if(t.prio && !t.done) meta.append(el("span",{class:"tag p"+t.prio,text:PRIO[t.prio]}));
   if(!ui.view.startsWith("list:")) meta.append(el("span",{class:"tag",text:listName(t.listId)}));
   if(t.subtasks.length){ const d=t.subtasks.filter(s=>s.done).length; meta.append(el("span",{text:"☑ "+d+"/"+t.subtasks.length})); }
-  if(t.note) meta.append(el("span",{text:"✎ заметка"}));
+  if(t.note) meta.append(el("span",{text:"✎ note"}));
   return meta;
 }
 function taskNode(t){
   const li=el("li",{class:"task"+(t.done?" done":"")+(openId===t.id?" open":"")+(justDone===t.id?" just-done":""),"data-id":t.id});
-  const check=el("button",{class:"check",type:"button","data-prio":String(t.prio),"aria-label":t.done?"Отметить как невыполненную":"Отметить как выполненную","aria-pressed":t.done?"true":"false",onclick:()=>toggleDone(t.id)}, checkSvg());
+  const check=el("button",{class:"check",type:"button","data-prio":String(t.prio),"aria-label":t.done?"Mark as not done":"Mark as done","aria-pressed":t.done?"true":"false",onclick:()=>toggleDone(t.id)}, checkSvg());
   const meta=metaNode(t, true);
   const body=el("div",{class:"body",role:"button",tabindex:"0","aria-expanded":openId===t.id?"true":"false",onclick:()=>toggleOpen(t.id),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggleOpen(t.id);}}},
     el("div",{class:"t-title",text:t.title}), meta.childNodes.length?meta:null);
-  const more=el("button",{class:"icon-btn more",type:"button","aria-label":"Подробнее",onclick:()=>toggleOpen(t.id)},"⋯");
-  const addSub=el("button",{class:"sub-btn",type:"button",title:"Добавить подзадачу","aria-label":"Добавить подзадачу",onclick:()=>{ openId=t.id; focusSub=true; render(); }},"+ подзадача");
+  const more=el("button",{class:"icon-btn more",type:"button","aria-label":"Details",onclick:()=>toggleOpen(t.id)},"⋯");
+  const addSub=el("button",{class:"sub-btn",type:"button",title:"Add subtask","aria-label":"Add subtask",onclick:()=>{ openId=t.id; focusSub=true; render(); }},"+ subtask");
   li.append(el("div",{class:"row"},check,body,addSub,more));
   if(openId!==t.id && t.subtasks.length){
     const inl=el("ul",{class:"subs inline"});
@@ -865,9 +861,9 @@ function detailsNode(t){
   const upd=fn=>{ const x=live(); if(!x) return; fn(x); touch(x); save(); render(); };
   const titleIn=el("input",{type:"text",value:t.title,maxlength:"300"});
   titleIn.addEventListener("change",()=>{ const v=titleIn.value.trim(); if(v) upd(x=>x.title=v); else titleIn.value=t.title; });
-  const note=el("textarea",{placeholder:"Заметка, ссылки, детали…"}); note.value=t.note||"";
+  const note=el("textarea",{placeholder:"Notes, links, details…"}); note.value=t.note||"";
   note.addEventListener("change",()=>{ const x=live(); if(!x) return; x.note=note.value; touch(x); save(); renderNav(); });
-  const due=dateField(t.due||"", v=>upd(x=>x.due=v), "Срок");
+  const due=dateField(t.due||"", v=>upd(x=>x.due=v), "Due date");
   const prio=el("select",{}); PRIO.forEach((p,i)=>prio.append(el("option",{value:String(i),text:p}))); prio.value=String(t.prio);
   prio.addEventListener("change",()=>upd(x=>x.prio=Number(prio.value)));
   const list=el("select",{}); state.lists.forEach(l=>list.append(el("option",{value:l.id,text:l.name}))); list.value=t.listId;
@@ -880,23 +876,23 @@ function detailsNode(t){
     const cb=el("input",{type:"checkbox","aria-label":s.title}); cb.checked=!!s.done;
     cb.addEventListener("change",()=>upd(x=>{ const ss=x.subtasks.find(y=>y.id===s.id); if(ss) ss.done=cb.checked; }));
     subs.append(el("li",{class:"sub"+(s.done?" done":"")},cb,el("span",{text:s.title}),
-      el("button",{class:"icon-btn",type:"button","aria-label":"Удалить подзадачу",onclick:()=>upd(x=>{ x.subtasks=x.subtasks.filter(y=>y.id!==s.id); })},"×")));
+      el("button",{class:"icon-btn",type:"button","aria-label":"Delete subtask",onclick:()=>upd(x=>{ x.subtasks=x.subtasks.filter(y=>y.id!==s.id); })},"×")));
   });
-  const subIn=el("input",{type:"text",placeholder:"Добавить подзадачу и нажать Enter",maxlength:"200"});
+  const subIn=el("input",{type:"text",placeholder:"Add a subtask and press Enter",maxlength:"200"});
   subIn.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const v=subIn.value.trim(); if(!v) return; focusSub=true; upd(x=>x.subtasks.push({id:uid(),title:v,done:false})); }});
 
   return el("div",{class:"details"},
-    el("label",{text:"Название"}), titleIn,
+    el("label",{text:"Title"}), titleIn,
     el("div",{class:"grid3"},
-      el("div",{}, el("label",{text:"Статус"}), stSel),
-      el("div",{}, el("label",{text:"Срок"}), due),
-      el("div",{}, el("label",{text:"Приоритет"}), prio),
-      state.lists.length>1 ? el("div",{}, el("label",{text:"Список"}), list) : null),
-    el("label",{text:"Заметка"}), note,
-    el("label",{text:"Подзадачи"}), subs, el("div",{class:"sub-add"},subIn),
+      el("div",{}, el("label",{text:"Status"}), stSel),
+      el("div",{}, el("label",{text:"Due"}), due),
+      el("div",{}, el("label",{text:"Priority"}), prio),
+      state.lists.length>1 ? el("div",{}, el("label",{text:"List"}), list) : null),
+    el("label",{text:"Notes"}), note,
+    el("label",{text:"Subtasks"}), subs, el("div",{class:"sub-add"},subIn),
     el("div",{class:"d-actions"},
-      el("button",{class:"ghost danger",type:"button",onclick:()=>deleteTask(id)},"Удалить задачу"),
-      el("button",{class:"ghost",type:"button",onclick:()=>{openId=null;render();}},"Свернуть"))
+      el("button",{class:"ghost danger",type:"button",onclick:()=>deleteTask(id)},"Delete task"),
+      el("button",{class:"ghost",type:"button",onclick:()=>{openId=null;render();}},"Collapse"))
   );
 }
 function render(){
@@ -912,7 +908,7 @@ function render(){
   if(isNotes){
     $id("board").hidden=true; $id("listWrap").hidden=true; $id("bar").parentNode.hidden=true;
     const cnt=state.notes.filter(n=>!isEmptyNote(n)).length;
-    $id("progress").textContent = cnt ? cnt+" "+plural(cnt,"заметка","заметки","заметок") : "Пока пусто";
+    $id("progress").textContent = cnt ? cnt+" "+plural(cnt,"note","notes","notes") : "Nothing here yet";
     renderNotes(q);
     justDone=null;
     return;
@@ -923,7 +919,7 @@ function render(){
   const active=inV.filter(t=>!t.done && match(t)).sort(sortActive);
   const done=inV.filter(t=>t.done && match(t)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const total=inV.length, doneCount=inV.filter(t=>t.done).length;
-  $id("progress").textContent = total ? (doneCount+" из "+total+" "+plural(total,"задачи","задач","задач")+" выполнено") : "Пока пусто";
+  $id("progress").textContent = total ? (doneCount+" of "+total+" "+plural(total,"task","tasks","tasks")+" done") : "Nothing here yet";
   $id("bar").style.width = total ? (doneCount/total*100)+"%" : "0";
   const isBoard=ui.layout==="board";
   document.querySelectorAll(".views [data-layout]").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.layout===ui.layout)));
@@ -936,16 +932,16 @@ function render(){
   $id("activeList").replaceChildren(...active.map(taskNode));
   const empty=$id("emptyBox"); empty.replaceChildren();
   if(!active.length){
-    let head="Здесь ничего нет", sub="Добавьте первую задачу в поле выше.";
-    if(q){ head="Ничего не найдено"; sub="Попробуйте другое слово."; }
-    else if(doneCount && doneCount===total){ head="Всё сделано"; sub="Можно выдохнуть — или добавить что-то новое."; }
-    else if(ui.view==="today"){ head="На сегодня задач нет"; sub="Задачи со сроком на сегодня и просроченные появятся здесь."; }
-    else if(ui.view==="upcoming"){ head="Ничего не запланировано"; sub="Укажите срок у задачи, и она появится здесь."; }
+    let head="Nothing here", sub="Add your first task above.";
+    if(q){ head="No matches"; sub="Try another word."; }
+    else if(doneCount && doneCount===total){ head="All done"; sub="Take a breath, or add something new."; }
+    else if(ui.view==="today"){ head="Nothing due today"; sub="Tasks due today and overdue tasks show up here."; }
+    else if(ui.view==="upcoming"){ head="Nothing scheduled"; sub="Give a task a due date and it shows up here."; }
     empty.append(el("div",{class:"empty"},el("strong",{text:head}),sub));
   }
   const foot=$id("doneFoot"), dl=$id("doneList"), tg=$id("doneToggle");
   foot.hidden=!done.length;
-  $id("doneLabel").textContent="Выполнено ("+done.length+")";
+  $id("doneLabel").textContent="Completed ("+done.length+")";
   tg.setAttribute("aria-expanded",ui.showDone?"true":"false");
   dl.hidden=!ui.showDone || !done.length;
   dl.replaceChildren(...(ui.showDone?done.map(taskNode):[]));
@@ -978,7 +974,7 @@ function deleteTask(id){
   const t=findTask(id); if(!t) return;
   state.tasks=state.tasks.filter(x=>x.id!==id); state.deleted[id]=now();
   openId=null; save(); render();
-  toast("Задача удалена",()=>restore([t]));
+  toast("Task deleted",()=>restore([t]));
 }
 $id("clearDone").addEventListener("click",()=>{
   const removed=state.tasks.filter(t=>t.done && inView(t,ui.view));
@@ -986,10 +982,10 @@ $id("clearDone").addEventListener("click",()=>{
   const ids=new Set(removed.map(t=>t.id)), ts=now();
   state.tasks=state.tasks.filter(t=>!ids.has(t.id)); ids.forEach(i=>state.deleted[i]=ts);
   save(); render();
-  toast("Удалено: "+removed.length,()=>restore(removed));
+  toast("Deleted: "+removed.length,()=>restore(removed));
 });
 $id("doneToggle").addEventListener("click",()=>{ ui.showDone=!ui.showDone; saveUI(); render(); });
-const newDue=dateField("", null, "Срок"); newDue.id="newDue"; $id("newDueBox").replaceWith(newDue);
+const newDue=dateField("", null, "Due date"); newDue.id="newDue"; $id("newDueBox").replaceWith(newDue);
 $id("composer").addEventListener("submit",e=>{
   e.preventDefault();
   const tIn=$id("newTitle"), dIn=newDue, pIn=$id("newPrio"), lIn=$id("newList");
@@ -1010,7 +1006,7 @@ function addTask(title, o){
   state.tasks.push(t);
   return t;
 }
-const STATUSES=[{id:"todo",name:"Сделать"},{id:"doing",name:"В работе"},{id:"done",name:"Готово"}];
+const STATUSES=[{id:"todo",name:"To do"},{id:"doing",name:"In progress"},{id:"done",name:"Done"}];
 const statusOf=t=>t.done?"done":(t.doing?"doing":"todo");
 function setStatus(id, st){
   const t=findTask(id); if(!t || statusOf(t)===st) return;
@@ -1037,7 +1033,7 @@ $id("newTitle").addEventListener("paste",e=>{
   });
   if(!added.length) return;
   save(); render();
-  toast("Добавлено задач: "+added.length, ()=>{
+  toast("Tasks added: "+added.length, ()=>{
     const ids=new Set(added.map(t=>t.id)), ts=now();
     state.tasks=state.tasks.filter(t=>!ids.has(t.id)); ids.forEach(i=>state.deleted[i]=ts);
     save(); render();
@@ -1069,27 +1065,27 @@ function renderNotes(q){
   const cur=openNote && state.notes.find(x=>x.id===openNote);
   if(openNote && !cur) openNote=null;
   if(cur){ wrap.append(noteEditor(cur)); return; }
-  wrap.append(el("button",{class:"note-new",type:"button",onclick:newNote},el("span",{text:"+"}),"Новая заметка"));
+  wrap.append(el("button",{class:"note-new",type:"button",onclick:newNote},el("span",{text:"+"}),"New note"));
   const items=state.notes.filter(n=>!isEmptyNote(n) && (!q || (n.title+"\n"+n.body).toLowerCase().includes(q))).sort((a,b)=>b.u-a.u);
   if(!items.length){
-    wrap.append(el("div",{class:"empty"},el("strong",{text:q?"Ничего не найдено":"Заметок пока нет"}), q?"Попробуйте другое слово.":"Записывайте сюда идеи, итоги встреч, ссылки — всё, что не задача."));
+    wrap.append(el("div",{class:"empty"},el("strong",{text:q?"No matches":"No notes yet"}), q?"Try another word.":"Keep ideas, meeting notes and links here — anything that isn't a task."));
     return;
   }
   wrap.append(el("ul",{class:"note-list"}, ...items.map(n=>{
     const title=n.title.trim(), lines=n.body.trim().split("\n");
     return el("li",{}, el("button",{class:"note-item",type:"button",onclick:()=>{ openNote=n.id; render(); }},
-      el("div",{class:"n-title"+(title||lines[0]?"":" untitled"),text:title||lines[0]||"Без названия"}),
+      el("div",{class:"n-title"+(title||lines[0]?"":" untitled"),text:title||lines[0]||"Untitled"}),
       el("div",{class:"n-prev",text:title?n.body.trim():lines.slice(1).join("\n").trim()}),
       el("div",{class:"n-date",text:noteDate(n.u)})));
   })));
 }
 function noteEditor(n){
   const id=n.id, live=()=>state.notes.find(x=>x.id===id);
-  const date=el("span",{class:"n-date",text:isEmptyNote(n)?"":"Изменено "+noteDate(n.u)});
-  const title=el("input",{type:"text",class:"note-title",placeholder:"Без названия",maxlength:"200","aria-label":"Заголовок заметки"}); title.value=n.title;
-  const body=el("textarea",{class:"note-body",placeholder:"Пишите здесь…","aria-label":"Текст заметки"}); body.value=n.body;
+  const date=el("span",{class:"n-date",text:isEmptyNote(n)?"":"Edited "+noteDate(n.u)});
+  const title=el("input",{type:"text",class:"note-title",placeholder:"Untitled",maxlength:"200","aria-label":"Note title"}); title.value=n.title;
+  const body=el("textarea",{class:"note-body",placeholder:"Start writing…","aria-label":"Note text"}); body.value=n.body;
   const grow=()=>{ body.style.height="auto"; body.style.height=body.scrollHeight+"px"; };
-  const edit=()=>{ const x=live(); if(!x) return; x.title=title.value; x.body=body.value; touch(x); date.textContent="Изменено "+noteDate(x.u); save(); renderNav(); };
+  const edit=()=>{ const x=live(); if(!x) return; x.title=title.value; x.body=body.value; touch(x); date.textContent="Edited "+noteDate(x.u); save(); renderNav(); };
   title.addEventListener("input",edit);
   title.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); body.focus(); } });
   body.addEventListener("input",()=>{ edit(); grow(); });
@@ -1099,10 +1095,10 @@ function noteEditor(n){
     state.notes=state.notes.filter(y=>y.id!==id);
     if(isEmptyNote(x) && x.u<=x.createdAt){ render(); return; }
     state.deleted[id]=now(); save(); render();
-    toast("Заметка удалена",()=>restoreNote(x));
-  }},"Удалить заметку");
+    toast("Note deleted",()=>restoreNote(x));
+  }},"Delete note");
   return el("div",{class:"note-ed"},
-    el("div",{class:"note-ed-bar"}, el("button",{class:"ghost",type:"button",onclick:()=>{ closeNote(); render(); }},"← Все заметки"), date),
+    el("div",{class:"note-ed-bar"}, el("button",{class:"ghost",type:"button",onclick:()=>{ closeNote(); render(); }},"← All notes"), date),
     title, body, el("div",{class:"note-actions"},del));
 }
 
@@ -1136,8 +1132,8 @@ function cardNode(t){
   return card;
 }
 function colAddNode(st){
-  if(colAdding!==st) return el("button",{class:"col-add",type:"button",onclick:()=>{ colAdding=st; render(); }},"+ Новая");
-  const inp=el("input",{class:"col-input",placeholder:"Название и Enter",maxlength:"300","aria-label":"Новая задача"});
+  if(colAdding!==st) return el("button",{class:"col-add",type:"button",onclick:()=>{ colAdding=st; render(); }},"+ New");
+  const inp=el("input",{class:"col-input",placeholder:"Title, then Enter",maxlength:"300","aria-label":"New task"});
   inp.addEventListener("keydown",e=>{
     if(e.key==="Enter"){ e.preventDefault(); const p=parseTitle(inp.value); if(!p.title) return; addTask(p.title,{due:p.due,prio:p.prio,status:st}); save(); render(); }
     if(e.key==="Escape"){ colAdding=null; render(); }
@@ -1214,7 +1210,7 @@ $id("newListInput").addEventListener("keydown",e=>{
   if(e.key==="Escape"){ $id("newListBox").hidden=true; }
 });
 $id("search").addEventListener("input",e=>{ query=e.target.value.trim(); render(); });
-$id("syncNow").addEventListener("click",()=>{ setStatus("Синхронизация…"); sync(); });
+$id("syncNow").addEventListener("click",()=>{ setStatus("Syncing…"); sync(); });
 $id("logout").addEventListener("click",logout);
 document.addEventListener("keydown",e=>{
   if($id("app").hidden) return;
@@ -1225,7 +1221,7 @@ document.addEventListener("keydown",e=>{
 window.matchMedia("(max-width:760px)").addEventListener("change",()=>{ if(started) renderNav(); });
 
 if(!window.crypto || !crypto.subtle){
-  $id("gateLoading").textContent="Этот браузер не поддерживает шифрование. Откройте сайт по https.";
+  $id("gateLoading").textContent="This browser doesn't support encryption. Open the site over https.";
 } else boot();
 })();
 </script>

@@ -1,6 +1,6 @@
 {
-  "name": "Дела",
-  "short_name": "Дела",
+  "name": "Tasks",
+  "short_name": "Tasks",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
