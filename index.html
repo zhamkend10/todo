@@ -127,6 +127,19 @@ h1{font-weight:700;font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0
 .details .datef{width:100%}
 .details .datef:hover{background:var(--hover)}
 .details .datef .date-txt{flex:1;width:auto;background:none;padding:6px 8px;font-size:14px;color:var(--ink)}
+/* doorman */
+#dm[hidden]{display:none}
+.dm-sprite,.dm-door{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);image-rendering:pixelated;image-rendering:crisp-edges;z-index:15}
+.dm-door{pointer-events:none;z-index:14}
+.dm-sprite{cursor:pointer;touch-action:manipulation}
+.dm-sprite:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dm-bubble{position:fixed;left:0;max-width:min(260px,calc(100vw - 16px));background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13.5px;line-height:1.4;box-shadow:var(--shadow);z-index:16}
+.dm-bubble::after{content:"";position:absolute;bottom:-6px;left:calc(var(--tail,50%) - 6px);border:6px solid transparent;border-top-color:var(--paper);border-bottom:0}
+.dm-links{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12.5px}
+.dm-links a{color:var(--accent);text-decoration:none}
+.dm-links a:hover{text-decoration:underline}
+.dm-hide{border:0;background:none;padding:0;color:var(--muted);font-size:12.5px}
+.dm-hide:hover{color:var(--ink)}
 /* notes */
 .notes-wrap{margin-top:16px}
 .note-new{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--faint);font-size:15px;padding:8px 4px;border-radius:6px;text-align:left}
@@ -349,6 +362,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
     <div class="status" id="status">Loading…</div>
     <div class="side-actions">
       <button class="link-btn" type="button" id="syncNow">Sync now</button>
+      <button class="link-btn" type="button" id="dmToggle">Hide the Doorman</button>
       <button class="link-btn" type="button" id="logout">Sign out</button>
     </div>
   </aside>
@@ -667,6 +681,7 @@ function startApp(){
   if(started) return; started=true;
   if(ui.view.startsWith("list:") && !state.lists.find(l=>"list:"+l.id===ui.view)) ui.view="all";
   render();
+  Doorman.start();
   setStatus("Syncing…");
   sync();
   setInterval(()=>{ if(document.visibilityState==="visible") sync(); }, 20000);
@@ -957,6 +972,7 @@ function toggleDone(id){
   t.done=!t.done; t.doneAt=t.done?now():null; if(t.done) t.doing=false; touch(t);
   if(t.done){ justDone=id; if(openId===id) openId=null; }
   save(); render();
+  if(t.done) Doorman.react("done");
 }
 function toggleOpen(id){ openId = openId===id ? null : id; render(); }
 let undoFn=null, toastTimer=null;
@@ -975,6 +991,7 @@ function deleteTask(id){
   state.tasks=state.tasks.filter(x=>x.id!==id); state.deleted[id]=now();
   openId=null; save(); render();
   toast("Task deleted",()=>restore([t]));
+  Doorman.react("deleted");
 }
 $id("clearDone").addEventListener("click",()=>{
   const removed=state.tasks.filter(t=>t.done && inView(t,ui.view));
@@ -983,6 +1000,7 @@ $id("clearDone").addEventListener("click",()=>{
   state.tasks=state.tasks.filter(t=>!ids.has(t.id)); ids.forEach(i=>state.deleted[i]=ts);
   save(); render();
   toast("Deleted: "+removed.length,()=>restore(removed));
+  Doorman.react("deleted");
 });
 $id("doneToggle").addEventListener("click",()=>{ ui.showDone=!ui.showDone; saveUI(); render(); });
 const newDue=dateField("", null, "Due date"); newDue.id="newDue"; $id("newDueBox").replaceWith(newDue);
@@ -1004,6 +1022,7 @@ function addTask(title, o){
   const st=o.status||"todo";
   const t={id:uid(),title,note:"",done:st==="done",doneAt:st==="done"?ts:null,doing:st==="doing",createdAt:ts,u:ts,due:o.due||null,prio:o.prio||0,listId:o.listId||defaultListId(),subtasks:[]};
   state.tasks.push(t);
+  setTimeout(()=>Doorman.react(t.done?"done":"added"),0);
   return t;
 }
 const STATUSES=[{id:"todo",name:"To do"},{id:"doing",name:"In progress"},{id:"done",name:"Done"}];
@@ -1013,6 +1032,7 @@ function setStatus(id, st){
   t.done=st==="done"; t.doneAt=t.done?now():null; t.doing=st==="doing";
   if(t.done) justDone=id;
   touch(t); save(); render();
+  if(t.done) Doorman.react("done");
 }
 
 /* ---- paste a list: one line = one task ---- */
@@ -1057,6 +1077,7 @@ function newNote(){
   const ts=Math.max(now(), lastTs+1); lastTs=ts;
   const n={id:uid(),title:"",body:"",createdAt:ts,u:ts};
   state.notes.push(n); openNote=n.id; render();
+  Doorman.react("note");
   const t=document.querySelector(".note-title"); if(t) t.focus();
 }
 function restoreNote(n){ delete state.deleted[n.id]; n.u=now()+1; state.notes.push(n); state=normalize(state); save(); render(); }
@@ -1219,6 +1240,175 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Escape" && openNote){ closeNote(); render(); }
 });
 window.matchMedia("(max-width:760px)").addEventListener("change",()=>{ if(started) renderNav(); });
+
+/* ================= The Doorman (on-screen companion) ================= */
+const Doorman=(()=>{
+  const FR={"idle":["....oooooooo....","....oRRGGRRo....","....oRRRRRRo....","....oGGGGGGo....","....oSSSSSSo....","....osssssso....","....oSESSESo....","....oSSSSSSo....","....oSBBBBSo....","....oSSSSSSo....",".....osssso.....","..oGGUWKKWUGGo..","..ouUUUUUUUUuo..","..ouUUGuuGUUuo..","..ouUUUuuUUUuo..","..ouUUGuuGUUuo..","..ouUUUuuUUUuo..",".WWuUUGuuGUUuWW.",".WWUUUUuuUUUUWW.",".....PP..PP.....",".....PP..PP.....",".....PP..PP.....",".....PP..PP.....","....HHH..HHH...."],"walkA":["....oooooooo....","....oRRGGRRo....","....oRRRRRRo....","....oGGGGGGo....","....oSSSSSSo....","....osssssso....","....oSESSESo....","....oSSSSSSo....","....oSBBBBSo....","....oSSSSSSo....",".....osssso.....","..oGGUWKKWUGGo..","..ouUUUUUUUUuo..","..ouUUGuuGUUuo..","..ouUUUuuUUUuo..","..ouUUGuuGUUuo..","..ouUUUuuUUUuo..",".WWuUUGuuGUUuWW.",".WWUUUUuuUUUUWW.","....PP....PP....","....PP....PP....","....PP....PP....","....PP....PP....","...HHH....HHH..."],"walkB":["....oooooooo....","....oRRGGRRo....","....oRRRRRRo....","....oGGGGGGo....","....oSSSSSSo....","....osssssso....","....oSESSESo....","....oSSSSSSo....","....oSBBBBSo....","....oSSSSSSo....",".....osssso.....","..oGGUWKKWUGGo..","..ouUUUUUUUUuo..","..ouUUGuuGUUuo..","..ouUUUuuUUUuo..","..ouUUGuuGUUuo..","..ouUUUuuUUUuo..",".WWuUUGuuGUUuWW.",".WWUUUUuuUUUUWW.","......PHHP......","......PHHP......","......PHHP......","......PHHP......","......HHHH......"],"bow":["................","................","....oooooooo....","....oRRGGRRo....","....oRRRRRRo....","....oGGGGGGo....","....oSSSSSSo....","....osssssso....","....oSESSESo....","....oSSSSSSo....","....oSBBBBSo....","..oGoSSSSSSoGo..","..ouUossssoUuo..","..ouUUGuuGUUuo..","..ouUUWWWWUUuo..","..ouUUGuuGUUuo..","..ouUUUuuUUUuo..","..ouUUGuuGUUuo..","..oUUUUuuUUUUo..",".....PP..PP.....",".....PP..PP.....",".....PP..PP.....",".....PP..PP.....","....HHH..HHH...."],"wave":["....oooooooo....","....oRRGGRRo....","....oRRRRRRo....","....oGGGGGGo....","....oSSSSSSo....","....osssssso....","....oSESSESo.WW.","....oSSSSSSo.WW.","....oSBBBBSo.oo.","....oSSSSSSo.uo.",".....osssso..uo.","..oGGUWKKWUGGuo.","..ouUUUUUUUUuuo.","..ouUUGuuGUUuo..","..ouUUUuuUUUuo..","..ouUUGuuGUUuo..","..ouUUUuuUUUuo..",".WWuUUGuuGUUuo..",".WWUUUUuuUUUUo..",".....PP..PP.....",".....PP..PP.....",".....PP..PP.....",".....PP..PP.....","....HHH..HHH...."],"doorClosed":["FFFFFFFFFFFF","FFFFFFFFFFFF","FFDDDDDDDDFF","FFDDDDDDDDFF","FFDooooooDFF","FFDoDDDDoDFF","FFDoDDDDoDFF","FFDoDDDDoDFF","FFDoDDDDoDFF","FFDoDDDDoDFF","FFDooooooDFF","FFDDDDDDDDFF","FFDDDDDDDDFF","FFDDDDDDDDFF","FFDDDDDDDDFF","FFDDDDDDGDFF","FFDDDDDDDDFF","FFDDDDDDDDFF","FFDDDDDDDDFF","FFDDDDDDDDFF","FFDDDDDDDDFF","FFDDDDDDDDFF","FFDDDDDDDDFF","FFDDDDDDDDFF"],"doorOpen":["FFFFFFFFFFFF","FFFFFFFFFFFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFDDLLLLLLFF","FFGGGGGGGGFF","FFGGGGGGGGFF"]}, PAL={"o":"#120c14","R":"#8e1f2f","G":"#e2b048","S":"#e2b28a","s":"#b8865f","E":"#fff6c8","B":"#46281e","W":"#f0ece2","K":"#141416","U":"#7a1a28","u":"#54101c","P":"#1d1a2a","H":"#0b0a10","L":"#ffe9a0","D":"#3a1c2c","F":"#c99440"};
+  const BOT_URL="https://t.me/joechuck_bot";
+  const PREF="todo-doorman-v1";
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const LINES={
+    added:["Checked in. I'll keep the key.","A new guest. How lovely.","Noted. A doorman's job is never done.","Your request has been received at the front desk."],
+    done:["How lovely.","Another satisfying day.","Checked out, and right on time.","At The Baroness, we always strive for perfection.","Oh, that was fun!","Thanks for the tip."],
+    allDone:["Not a single obligation left. I assure you, that is rare among mortals.","Every room is vacant. Another satisfying day."],
+    deleted:["Ta-ta for now.","Shown the door.","Do come back again. Or don't."],
+    note:["I'll file that away. Discreetly.","Your secret is safe with the help."],
+    idle:["I'm afraid a doorman's job is never done.","It's important to never overlook the help.","Today will be a day unlike any other, I assure you.","When you need me, I'll be ready.","There is a lovely brunch going on at The Baroness as we speak.","Hmm... the third floor has been quiet. Too quiet."],
+    nudge:["Hello...? Housekeeping? Something here is overdue.","Oh, don't run and hide. That overdue task misses you.","Come back when you find your courage, friend. The overdue task will wait."]
+  };
+  let root, spr, door, bubble, sctx, dctx, S=4, x=200, dir=1, frame="idle", mode="off", target=null, timer=0, last=0, stepT=0, stepOn=false, lastTalk=0, hideBubbleAt=0, doorX=null, doorOpen=false, after=null, enabled=true;
+  try{ enabled=localStorage.getItem(PREF)!=="off"; }catch(e){}
+
+  function paint(ctx, rows, flip){
+    const w=rows[0].length, h=rows.length;
+    ctx.canvas.width=w*S; ctx.canvas.height=h*S;
+    ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+    for(let yy=0;yy<h;yy++) for(let xx=0;xx<w;xx++){
+      const c=rows[yy][xx]; if(c==="."||!PAL[c]) continue;
+      ctx.fillStyle=PAL[c]; ctx.fillRect((flip?w-1-xx:xx)*S, yy*S, S, S);
+    }
+  }
+  function bounds(){
+    const m=document.querySelector("main").getBoundingClientRect();
+    const w=FR.idle[0].length*S;
+    return {min:Math.max(8,m.left+8), max:Math.min(window.innerWidth,m.right)-w-8};
+  }
+  function place(){
+    spr.style.transform="translateX("+Math.round(x)+"px)";
+    if(doorX!=null) door.style.transform="translateX("+Math.round(doorX)+"px)";
+    const bw=bubble.offsetWidth||200, w=FR.idle[0].length*S;
+    let bx=x+w/2-bw/2; bx=Math.max(8,Math.min(window.innerWidth-bw-8,bx));
+    bubble.style.transform="translateX("+Math.round(bx)+"px)";
+    bubble.style.setProperty("--tail", Math.round(x+w/2-bx)+"px");
+    bubble.style.bottom="calc(env(safe-area-inset-bottom,0px) + "+(FR.idle.length*S+10)+"px)";
+  }
+  function setFrame(f){ if(f===frame && sctx.canvas.width) return; frame=f; paint(sctx, FR[f], dir<0); }
+  function face(d){ if(d!==dir){ dir=d; const f=frame; frame=""; setFrame(f); } }
+
+  function say(text, opts){
+    opts=opts||{};
+    if(!enabled || mode==="off") return;
+    const now=Date.now();
+    if(!opts.force && now-lastTalk<1500) return;
+    lastTalk=now;
+    bubble.replaceChildren();
+    bubble.append(el("span",{text}));
+    if(opts.extra) bubble.append(opts.extra);
+    bubble.hidden=false; place();
+    hideBubbleAt=now+(opts.ms||Math.max(4000, text.length*70));
+    if(mode==="idle" || mode==="walk"){ mode="pose"; target=null; setFrame(opts.pose||"wave"); timer=now+1400; }
+  }
+  function summary(){
+    const t=todayStr(), open=state_tasks().filter(x=>!x.done);
+    const over=open.filter(x=>x.due && x.due<t).length, today=open.filter(x=>x.due===t).length, doing=open.filter(x=>x.doing).length;
+    const h=new Date().getHours();
+    const hi=h<12?"Good morning, Dias.":h<18?"Good afternoon, Dias.":"Good evening, Dias.";
+    const parts=[];
+    if(today) parts.push(today+" due today");
+    if(over) parts.push(over+" overdue");
+    if(doing) parts.push(doing+" in progress");
+    return hi+" "+(parts.length ? "On the books: "+parts.join(", ")+"." : open.length ? "Nothing pressing today. How lovely." : "Not a single obligation. I am at your service.");
+  }
+  const state_tasks=()=>(state && state.tasks)||[];
+  function clicked(){
+    if(mode==="off") return;
+    const box=el("span",{class:"dm-links"},
+      el("a",{href:BOT_URL,target:"_blank",rel:"noopener"},"Talk to me on Telegram →"),
+      el("button",{type:"button",class:"dm-hide",onclick:e=>{ e.stopPropagation(); setEnabled(false); }},"Send on break"));
+    say(summary(),{force:true, ms:9000, pose:"bow", extra:box});
+  }
+
+  function scheduleNext(now){
+    const r=Math.random(), b=bounds();
+    if(reduce){ mode="idle"; setFrame("idle"); timer=now+15000; return; }
+    if(r<0.45){ mode="walk"; target=b.min+Math.random()*(b.max-b.min); }
+    else if(r<0.62){ startDoor(now); }
+    else if(r<0.75){ mode="pose"; setFrame("bow"); timer=now+1200; }
+    else { mode="idle"; setFrame("idle"); timer=now+3000+Math.random()*5000;
+      if(now-lastTalk>120000 && Math.random()<0.35){
+        const t=todayStr(), over=state_tasks().some(x=>!x.done && x.due && x.due<t);
+        say(over && Math.random()<0.6 ? pick(LINES.nudge) : pick(LINES.idle));
+      }
+    }
+  }
+  // Doorway: a door opens where he stands, he steps in, another door opens elsewhere and he steps out.
+  function startDoor(now){
+    const b=bounds(), w=FR.idle[0].length*S;
+    doorX=x+(w-FR.doorClosed[0].length*S)/2; showDoor(false); mode="door-open"; timer=now+450; setFrame("idle");
+    after=()=>{ // he vanishes
+      spr.style.visibility="hidden"; showDoor(false); mode="door-close"; timer=Date.now()+500;
+      after=()=>{
+        door.style.visibility="hidden";
+        x=b.min+Math.random()*(b.max-b.min); doorX=x+(w-FR.doorClosed[0].length*S)/2; place();
+        showDoor(false); mode="door-open2"; timer=Date.now()+600;
+        after=()=>{ showDoor(true); spr.style.visibility="visible"; face(Math.random()<.5?1:-1); setFrame("bow"); mode="door-close2"; timer=Date.now()+700;
+          after=()=>{ door.style.visibility="hidden"; doorX=null; mode="idle"; setFrame("idle"); timer=Date.now()+2000; after=null; };
+        };
+      };
+    };
+  }
+  function showDoor(open){ doorOpen=open; paint(dctx, open?FR.doorOpen:FR.doorClosed, false); door.style.visibility="visible"; place(); }
+
+  function tick(ts){
+    if(mode==="off") return;
+    const now=Date.now(), dt=Math.min(0.05,(ts-(last||ts))/1000); last=ts;
+    if(!bubble.hidden && now>hideBubbleAt) bubble.hidden=true;
+    if(mode==="walk"){
+      const b=bounds(); target=Math.max(b.min,Math.min(b.max,target));
+      const d=target-x;
+      if(Math.abs(d)<2){ mode="idle"; setFrame("idle"); timer=now+1500+Math.random()*3000; }
+      else{
+        face(d>0?1:-1); x+=Math.sign(d)*Math.min(Math.abs(d), 42*dt);
+        if(now>stepT){ stepOn=!stepOn; stepT=now+170; setFrame(stepOn?"walkA":"walkB"); }
+        if(!bubble.hidden) place(); else spr.style.transform="translateX("+Math.round(x)+"px)";
+      }
+    } else if(now>timer){
+      if(mode.startsWith("door")){
+        if(mode==="door-open"){ showDoor(true); mode="door-in"; timer=now+500; }
+        else if(after){ const f=after; f(); }
+      } else scheduleNext(now);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function build(){
+    root=el("div",{id:"dm"});
+    door=el("canvas",{class:"dm-door","aria-hidden":"true"});
+    spr=el("canvas",{class:"dm-sprite",role:"button",tabindex:"0","aria-label":"The Doorman: show today's summary"});
+    bubble=el("div",{class:"dm-bubble",role:"status","aria-live":"polite"}); bubble.hidden=true;
+    spr.addEventListener("click",clicked);
+    spr.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); clicked(); } });
+    root.append(door,spr,bubble); document.body.append(root);
+    sctx=spr.getContext("2d"); dctx=door.getContext("2d");
+    door.style.visibility="hidden";
+    window.addEventListener("resize",()=>{ const ns=window.innerWidth<760?3:4; if(ns!==S){ S=ns; const f=frame; frame=""; setFrame(f); } const b=bounds(); x=Math.max(b.min,Math.min(b.max,x)); place(); });
+  }
+  function setEnabled(on){
+    enabled=on; try{ localStorage.setItem(PREF,on?"on":"off"); }catch(e){}
+    const btn=$id("dmToggle"); if(btn) btn.textContent=on?"Hide the Doorman":"Call the Doorman";
+    if(on){ start(true); } else { mode="off"; if(root) root.hidden=true; }
+  }
+  function start(greet){
+    if(!enabled){ return; }
+    if(!root) build();
+    root.hidden=false; S=window.innerWidth<760?3:4;
+    const b=bounds(); x=reduce? b.max : b.max; dir=-1; frame=""; setFrame("idle");
+    spr.style.visibility="visible"; door.style.visibility="hidden"; doorX=null; after=null;
+    mode="idle"; timer=Date.now()+2500; last=0; place();
+    requestAnimationFrame(tick);
+    setTimeout(()=>{ if(mode==="off") return; const t=todayStr(), over=state_tasks().some(z=>!z.done && z.due && z.due<t); say(summary(),{force:true,pose:"bow",ms:6500}); if(over) setTimeout(()=>say(pick(LINES.nudge),{force:true}),7500); }, greet===true?300:1200);
+  }
+  function react(kind){
+    if(!enabled || mode==="off") return;
+    if(kind==="done"){ const left=state_tasks().filter(t=>!t.done).length; say(pick(left?LINES.done:LINES.allDone),{pose:"bow"}); }
+    else if(LINES[kind]) say(pick(LINES[kind]));
+  }
+  return {start, react, setEnabled, isEnabled:()=>enabled};
+})();
+
+$id("dmToggle").textContent=Doorman.isEnabled()?"Hide the Doorman":"Call the Doorman";
+$id("dmToggle").addEventListener("click",()=>Doorman.setEnabled(!Doorman.isEnabled()));
 
 if(!window.crypto || !crypto.subtle){
   $id("gateLoading").textContent="This browser doesn't support encryption. Open the site over https.";
