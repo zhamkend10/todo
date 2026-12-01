@@ -131,6 +131,25 @@ h1{font-weight:700;font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0
 #dm[hidden]{display:none}
 .dm-sprite,.dm-door{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);image-rendering:pixelated;image-rendering:crisp-edges;z-index:15}
 .dm-door{pointer-events:none;z-index:14}
+.dm-plant{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);image-rendering:pixelated;pointer-events:none;z-index:13}
+.dm-plant[hidden]{display:none}
+.dm-float{position:fixed;left:0;font-size:12.5px;font-weight:700;color:#C88A1E;text-shadow:0 1px 0 rgba(255,255,255,.6);pointer-events:none;z-index:17;white-space:nowrap}
+.dm-float.z{color:#7C8BD8;font-size:15px}
+.dm-bubble.dm-panel{box-sizing:border-box;max-width:calc(100vw - 16px);width:300px}
+.dm-box{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.dm-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dm-tips{font-size:12.5px;font-weight:600;color:#C88A1E}
+.dm-xp{font-size:12px;color:var(--muted)}
+.dm-stat{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.dm-bar{height:6px;border-radius:3px;background:var(--hover);overflow:hidden}
+.dm-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.dm-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.dm-btn{border:0;box-shadow:inset 0 0 0 1px var(--line);background:none;border-radius:6px;padding:4px 9px;font-size:12.5px;color:var(--ink)}
+.dm-btn:hover:not([disabled]){background:var(--hover)}
+.dm-btn[disabled]{color:var(--faint);cursor:default}
+.dm-shop{display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow:auto}
+.dm-item{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.dm-desc{font-size:12px;color:var(--muted)}
 .dm-cart{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);image-rendering:pixelated;pointer-events:none;z-index:15}
 .dm-tag{position:fixed;left:0;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#F4E6C2;color:#5A3A2A;border:1px solid #C9A25A;border-radius:4px;padding:1px 6px;font-size:11.5px;font-weight:500;pointer-events:none;z-index:15}
 .dm-sprite{cursor:pointer;touch-action:manipulation}
@@ -611,7 +630,7 @@ function merge(a,b){
   };
   const cutoff=now()-90*864e5;
   for(const k in del) if(del[k]<cutoff) delete del[k];
-  return normalize(JSON.parse(JSON.stringify({v:2, lists:pick(a.lists,b.lists), tasks:pick(a.tasks,b.tasks), notes:pick(a.notes||[],b.notes||[]), deleted:del})));
+  return normalize(JSON.parse(JSON.stringify({v:2, lists:pick(a.lists,b.lists), tasks:pick(a.tasks,b.tasks), notes:pick(a.notes||[],b.notes||[]), pet:((b.pet&&(!a.pet||(b.pet.u||0)>(a.pet.u||0)))?b.pet:a.pet)||undefined, deleted:del})));
 }
 const touch = x => { x.u = now(); };
 
@@ -916,6 +935,7 @@ function detailsNode(t){
 }
 function render(){
   pendingRender=false;
+  Doorman.refresh();
   $id("viewTitle").textContent=viewTitle(ui.view);
   renderNav(); renderListActions(); renderComposerLists();
   if(openId && !findTask(openId)) openId=null;
@@ -1247,13 +1267,14 @@ window.matchMedia("(max-width:760px)").addEventListener("change",()=>{ if(starte
 
 /* ================= The Doorman (on-screen companion) ================= */
 const Doorman=(()=>{
-  const FR={"idle":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","...oouUUUUuUUUUuoo..","...WWuUUGUuUGUUuWW..","...WWuUUUUuUUUUuWW..","....oUgggggggggUo...",".......PP...PP......",".......PP...PP......",".......PP...PP......","......HHHH.HHHH.....","......HHHH.HHHH....."],"blink":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","...oouUUUUuUUUUuoo..","...WWuUUGUuUGUUuWW..","...WWuUUUUuUUUUuWW..","....oUgggggggggUo...",".......PP...PP......",".......PP...PP......",".......PP...PP......","......HHHH.HHHH.....","......HHHH.HHHH....."],"walkA":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","...oouUUUUuUUUUuoo..","...WWuUUGUuUGUUuWW..","...WWuUUUUuUUUUuWW..","....oUgggggggggUo...","......PP.....PP.....","......PP.....PP.....","......PP.....PP.....","....HHHH.....HHHH...","....HHHH.....HHHH..."],"walkB":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","...oouUUUUuUUUUuoo..","...WWuUUGUuUGUUuWW..","...WWuUUUUuUUUUuWW..","....oUgggggggggUo...",".........PPP........",".........PPP........",".........PPP........","........HHHHH.......","........HHHHH......."],"bow":["....................","....................",".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....","....ooSSSSmSSSSoo...","....o.oSSSSSSSo.o...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUWWWWWUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....oUgggggggggUo...",".......PP...PP......",".......PP...PP......",".......PP...PP......","......HHHH.HHHH.....","......HHHH.HHHH....."],"wave":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSooWW.",".....oSKKSSSKKSooWW.",".....ocSSSSSSScoooo.",".....oSSSmSmSSSouo..",".....oSSSSmSSSSouo..","......oSSSSSSSo.uo..","....oGGUWrrrWUGGuo..","....ouUUWWrWWUUuuo..","....ouUUUUuUUUUuuo..","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","...oouUUUUuUUUUuo...","...WWuUUGUuUGUUuo...","...WWuUUUUuUUUUuo...","....oUgggggggggUo...",".......PP...PP......",".......PP...PP......",".......PP...PP......","......HHHH.HHHH.....","......HHHH.HHHH....."],"pushA":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUoooWW","....ouUUGUuUGUUouuWW","....ouUUUUuUUUUoooWW","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....oUgggggggggUo...","......PP.....PP.....","......PP.....PP.....","......PP.....PP.....","....HHHH.....HHHH...","....HHHH.....HHHH..."],"pushB":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUoooWW","....ouUUGUuUGUUouuWW","....ouUUUUuUUUUoooWW","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....oUgggggggggUo...",".........PPP........",".........PPP........",".........PPP........","........HHHHH.......","........HHHHH......."],"doorClosed":["..FFFFFFFFFF..",".FFFFFFFFFFFF.","FFFDDDDDDDDFFF","FFDDDDDDDDDDFF","FFDDDDDDDDDDFF","FFDddddddddDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDddddddddDFF","FFDDDDDDDDDDFF","FFDDDDDDDDGDFF","FFDddddddddDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDddddddddDFF","FFDDDDDDDDDDFF","ffffffffffffff"],"doorOpen":["..FFFFFFFFFF..",".FFFFFFFFFFFF.","FFFLLLLLLLLFFF","FFDDLLLLLLLLFF","FFDDLLLLLLLLFF","FFDDLLLLLLLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLLLLLLLLFF","FFDDLLLLLLLLFF","FFDDLLLLLLLLFF","FFDDLLLLLLLLFF","ffffffffffffff"],"cart":[".GGGGGGGGGGGGGGGG.",".GGggggggggggggGG.",".GG............GG.",".GG............GG.",".GG............GG.",".GG............GG.",".GG.oooooooooo.GG.",".GG.onnnttnnno.GG.",".GG.onnnttnnno.GG.",".GG.obbbttbbbo.GG.",".GG.obbbttbbbo.GG.",".GG.otttttttto.GG.",".GG.otttttttto.GG.",".GG.obbbttbbbo.GG.",".GG.obbbttbbbo.GG.",".GG.obbbttbbbo.GG.",".GG.obbbttbbbo.GG.",".GG.obbbttbbbo.GG.","gGGGGGGGGGGGGGGGGg","gggggggggggggggggg","..wKw........wKw..","..www........www.."]}, PAL={"o":"#40282e","R":"#cc3a46","r":"#9c2634","G":"#f4c660","g":"#c89640","S":"#fad6b4","s":"#e8b692","c":"#f49692","K":"#2e222c","W":"#fcf8f0","m":"#b05454","U":"#be2e3e","u":"#8c2030","P":"#3c324e","H":"#241c28","L":"#ffecaa","l":"#fad278","D":"#744246","d":"#583036","F":"#d6a050","f":"#aa7838","b":"#c48e5c","n":"#a06c42","t":"#e8d6aa","w":"#5a5a68"};
+  const FR={"idle":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","...oouUUUUuUUUUuoo..","...WWuUUGUuUGUUuWW..","...WWuUUUUuUUUUuWW..","....oUgggggggggUo...",".......PP...PP......",".......PP...PP......",".......PP...PP......","......HHHH.HHHH.....","......HHHH.HHHH....."],"blink":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","...oouUUUUuUUUUuoo..","...WWuUUGUuUGUUuWW..","...WWuUUUUuUUUUuWW..","....oUgggggggggUo...",".......PP...PP......",".......PP...PP......",".......PP...PP......","......HHHH.HHHH.....","......HHHH.HHHH....."],"walkA":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","...oouUUUUuUUUUuoo..","...WWuUUGUuUGUUuWW..","...WWuUUUUuUUUUuWW..","....oUgggggggggUo...","......PP.....PP.....","......PP.....PP.....","......PP.....PP.....","....HHHH.....HHHH...","....HHHH.....HHHH..."],"walkB":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","...oouUUUUuUUUUuoo..","...WWuUUGUuUGUUuWW..","...WWuUUUUuUUUUuWW..","....oUgggggggggUo...",".........PPP........",".........PPP........",".........PPP........","........HHHHH.......","........HHHHH......."],"bow":["....................","....................",".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....","....ooSSSSmSSSSoo...","....o.oSSSSSSSo.o...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUWWWWWUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....oUgggggggggUo...",".......PP...PP......",".......PP...PP......",".......PP...PP......","......HHHH.HHHH.....","......HHHH.HHHH....."],"wave":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSooWW.",".....oSKKSSSKKSooWW.",".....ocSSSSSSScoooo.",".....oSSSmSmSSSouo..",".....oSSSSmSSSSouo..","......oSSSSSSSo.uo..","....oGGUWrrrWUGGuo..","....ouUUWWrWWUUuuo..","....ouUUUUuUUUUuuo..","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","...oouUUUUuUUUUuo...","...WWuUUGUuUGUUuo...","...WWuUUUUuUUUUuo...","....oUgggggggggUo...",".......PP...PP......",".......PP...PP......",".......PP...PP......","......HHHH.HHHH.....","......HHHH.HHHH....."],"pushA":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUoooWW","....ouUUGUuUGUUouuWW","....ouUUUUuUUUUoooWW","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....oUgggggggggUo...","......PP.....PP.....","......PP.....PP.....","......PP.....PP.....","....HHHH.....HHHH...","....HHHH.....HHHH..."],"pushB":[".......ooooooo......","......oWWRRRRRo.....","......oRRRGRRRo.....","......oGGGGGGGo.....","......sssssssss.....",".....oSSSSSSSSSo....",".....oSSSSSSSSSo....",".....oSWKSSSWKSo....",".....oSKKSSSKKSo....",".....ocSSSSSSSco....",".....oSSSmSmSSSo....",".....oSSSSmSSSSo....","......oSSSSSSSo.....","....oGGUWrrrWUGGo...","....ouUUWWrWWUUuo...","....ouUUUUuUUUUuo...","....ouUUGUuUGUUuo...","....ouUUUUuUUUUoooWW","....ouUUGUuUGUUouuWW","....ouUUUUuUUUUoooWW","....ouUUGUuUGUUuo...","....ouUUUUuUUUUuo...","....oUgggggggggUo...",".........PPP........",".........PPP........",".........PPP........","........HHHHH.......","........HHHHH......."],"doorClosed":["..FFFFFFFFFF..",".FFFFFFFFFFFF.","FFFDDDDDDDDFFF","FFDDDDDDDDDDFF","FFDDDDDDDDDDFF","FFDddddddddDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDddddddddDFF","FFDDDDDDDDDDFF","FFDDDDDDDDGDFF","FFDddddddddDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDdDDDDDDdDFF","FFDddddddddDFF","FFDDDDDDDDDDFF","ffffffffffffff"],"doorOpen":["..FFFFFFFFFF..",".FFFFFFFFFFFF.","FFFLLLLLLLLFFF","FFDDLLLLLLLLFF","FFDDLLLLLLLLFF","FFDDLLLLLLLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLlllllLLFF","FFDDLLLLLLLLFF","FFDDLLLLLLLLFF","FFDDLLLLLLLLFF","FFDDLLLLLLLLFF","ffffffffffffff"],"cart":[".GGGGGGGGGGGGGGGG.",".GGggggggggggggGG.",".GG............GG.",".GG............GG.",".GG............GG.",".GG............GG.",".GG.oooooooooo.GG.",".GG.onnnttnnno.GG.",".GG.onnnttnnno.GG.",".GG.obbbttbbbo.GG.",".GG.obbbttbbbo.GG.",".GG.otttttttto.GG.",".GG.otttttttto.GG.",".GG.obbbttbbbo.GG.",".GG.obbbttbbbo.GG.",".GG.obbbttbbbo.GG.",".GG.obbbttbbbo.GG.",".GG.obbbttbbbo.GG.","gGGGGGGGGGGGGGGGGg","gggggggggggggggggg","..wKw........wKw..","..www........www.."]}, PAL=Object.assign({"o":"#40282e","R":"#cc3a46","r":"#9c2634","G":"#f4c660","g":"#c89640","S":"#fad6b4","s":"#e8b692","c":"#f49692","K":"#2e222c","W":"#fcf8f0","m":"#b05454","U":"#be2e3e","u":"#8c2030","P":"#3c324e","H":"#241c28","L":"#ffecaa","l":"#fad278","D":"#744246","d":"#583036","F":"#d6a050","f":"#aa7838","b":"#c48e5c","n":"#a06c42","t":"#e8d6aa","w":"#5a5a68"},{p:"#f07aa0",y:"#ffdc5a",v:"#5aaa64",V:"#3c7a48",z:"#cfd8ff"});
   const BOT_URL="https://t.me/joechuck_bot";
   const PREF="todo-doorman-v1";
   // He keeps moving even when the OS asks for reduced motion (owner's choice); "Hide the Doorman" turns him off.
   const reduce=false;
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const rnd=(a,b)=>a+Math.random()*(b-a);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const LINES={
     added:["Checked in. I'll keep the key.","A new guest. How lovely.","Noted. A doorman's job is never done.","Your request has been received at the front desk."],
     done:["How lovely.","Another satisfying day.","Checked out, and right on time.","At The Baroness, we always strive for perfection.","Oh, that was fun!","Thanks for the tip."],
@@ -1261,29 +1282,108 @@ const Doorman=(()=>{
     deleted:["Ta-ta for now.","I'll take that off your hands.","Coming through! Mind the luggage.","Off to storage it goes."],
     note:["I'll file that away. Discreetly.","Your secret is safe with the help."],
     idle:["I'm afraid a doorman's job is never done.","It's important to never overlook the help.","Today will be a day unlike any other, I assure you.","When you need me, I'll be ready.","There is a lovely brunch going on at The Baroness as we speak."],
-    nudge:["Hello...? Housekeeping? Something here is overdue.","Oh, don't run and hide. That overdue task misses you.","An overdue guest is still waiting in the lobby, Dias."]
+    nudge:["Hello...? Housekeeping? Something here is overdue.","Oh, don't run and hide. That overdue task misses you.","An overdue guest is still waiting in the lobby, Dias."],
+    sad:["Alas... the lobby feels neglected today.","Even a god gets lonely when the work piles up.","Perhaps one small task, Dias? For morale."],
+    tired:["*yawn* Pardon me. A long shift.","I could use a coffee, if it's not too much trouble.","Resting my eyes. Only for a moment."],
+    coffee:["Ahh. Exquisite. I am at your service.","You spoil the help, Dias.","Now *that* is service."],
+    bell:["Ding! Front desk, at your service.","You rang?","Ding-ding! How may I help?"],
+    levelUp:["A promotion! The Baroness recognizes your diligence. And mine.","New title, same impeccable service."],
+    bought:["How lovely. I'll wear it with pride.","A fine choice, Dias.","You shouldn't have. Truly."]
   };
-  let root, spr, door, cart, tag, bubble, sctx, dctx, cctx, S=3, x=200, dir=-1, frame="", mode="off", target=null, timer=0, last=0, stepT=0, stepOn=false,
-      lastTalk=0, hideBubbleAt=0, doorX=null, cartX=null, after=null, blinkAt=0, enabled=true;
+  const LEVELS=[[0,"Bellhop"],[5,"Doorman"],[15,"Head Doorman"],[30,"Concierge"],[50,"Grand Concierge"],[80,"Cosmic Concierge"]];
+  const SHOP=[
+    {id:"flower",name:"Lapel flower",cost:5,desc:"A carnation for the uniform."},
+    {id:"plant",name:"Lobby plant",cost:8,desc:"A potted fern by the entrance."},
+    {id:"chime",name:"Service bell",cost:10,desc:"Rings when you finish a task."},
+    {id:"monocle",name:"Monocle",cost:12,desc:"For inspecting your progress."},
+    {id:"goldcap",name:"Golden cap",cost:18,desc:"Only the finest for the help."}
+  ];
+  // pixel overlays on the 20x28 sprite; head:true items follow the head when he bows
+  const OV={
+    flower:{px:[[6,15,"p"],[7,14,"p"],[7,16,"p"],[8,15,"p"],[7,15,"y"]]},
+    monocle:{head:true,px:[[11,6,"G"],[12,6,"G"],[13,6,"G"],[14,6,"G"],[11,7,"G"],[14,7,"G"],[11,8,"G"],[14,8,"G"],[11,9,"G"],[12,9,"G"],[13,9,"G"],[14,9,"G"],[15,10,"g"],[15,11,"g"]]},
+    goldcap:{head:true,px:(()=>{const a=[];for(let x=7;x<=13;x++)for(let y=1;y<=2;y++)if(!(y===1&&(x===7||x===8)))a.push([x,y,"G"]);a.push([10,2,"R"]);for(let x=7;x<=13;x++)a.push([x,3,"g"]);return a;})()},
+    frown:{head:true,px:[[9,10,"S"],[11,10,"S"],[10,11,"S"],[10,10,"m"],[9,11,"m"],[11,11,"m"]]}
+  };
+  const PLANT=["....vV....","...vVvV...",".vVvvVvV..","vVvVvvVvV.",".vVvVvVv..","..vVvVv...","...vVv....","....V.....","..oooooo..","..onnnno..","..onnnno..","...onno...","...oooo..."];
+
+  let root, spr, door, cart, tag, bubble, plant, sctx, dctx, cctx, pctx, S=3, x=200, dir=-1, frame="", mode="off", target=null, timer=0, last=0, stepT=0, stepOn=false,
+      lastTalk=0, hideBubbleAt=0, doorX=null, cartX=null, after=null, blinkAt=0, enabled=true, hopAt=0, floats=[], panelOpen=false, lastLevel=-1;
   try{ enabled=localStorage.getItem(PREF)!=="off"; }catch(e){}
 
+  /* ---------- pet state (synced inside the tasks file) ---------- */
+  const tasks=()=>(state && state.tasks)||[];
+  const overdueCount=()=>{ const t=todayStr(); return tasks().filter(x=>!x.done && x.due && x.due<t).length; };
+  function pet(){
+    if(!state.pet || typeof state.pet!=="object"){
+      const t=Date.now();
+      state.pet={tips:5,xp:0,mood:75,energy:80,at:t,coffeeAt:0,bellAt:0,owned:[],equipped:[],paid:[],since:t,u:0};
+      // tasks completed before the pet existed don't pay out
+      tasks().forEach(x=>{ if(x.done) state.pet.paid.push(x.id); });
+    }
+    const p=state.pet;
+    ["owned","equipped","paid"].forEach(k=>{ if(!Array.isArray(p[k])) p[k]=[]; });
+    ["tips","xp","mood","energy","at","coffeeAt","bellAt","since","u"].forEach(k=>{ p[k]=Number(p[k])||0; });
+    return p;
+  }
+  // mood/energy drift with time: tired and gloomier during work hours (more so with overdue tasks), rested at night
+  function drift(p, now){
+    let mood=p.mood, energy=p.energy, cur=p.at||now; const end=Math.min(now, cur+72*36e5), od=Math.min(overdueCount(),4), step=15*60e3;
+    while(cur<end){
+      const f=Math.min(step,end-cur)/36e5, hr=new Date(cur).getHours();
+      if(hr>=8 && hr<20){ energy-=4*f; mood-=(0.8+1.5*od)*f; } else energy+=7*f;
+      cur+=step;
+    }
+    return {mood:clamp(mood,0,100), energy:clamp(energy,0,100)};
+  }
+  const stats=()=>{ const p=pet(); return Object.assign({}, p, drift(p, Date.now())); };
+  function rebase(p){ const d=drift(p, Date.now()); p.mood=d.mood; p.energy=d.energy; p.at=Date.now(); }
+  function commit(p){ p.u=Date.now(); save(); }
+  const levelOf=xp=>{ let i=0; LEVELS.forEach((l,k)=>{ if(xp>=l[0]) i=k; }); return i; };
+  // pay tips for every completed task not yet paid (also covers tasks closed in Telegram or on another device)
+  function awardPending(){
+    if(!state || !state.tasks) return null;
+    const p=pet(), paid=new Set(p.paid);
+    const fresh=tasks().filter(t=>t.done && !paid.has(t.id) && (t.doneAt||0)>=p.since);
+    if(!fresh.length) return null;
+    rebase(p);
+    let tips=0;
+    fresh.forEach(t=>{
+      let g=1; if(t.prio>=3) g+=1;
+      if(t.due && t.doneAt){ const d=new Date(t.doneAt); const day=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if(day<=t.due) g+=1; }
+      tips+=g; p.xp+=1; p.mood=clamp(p.mood+10,0,100); p.energy=clamp(p.energy-2,0,100); p.paid.push(t.id);
+    });
+    const ids=new Set(tasks().map(t=>t.id)); p.paid=p.paid.filter(id=>ids.has(id)).slice(-800);
+    p.tips+=tips; commit(p);
+    return {tips, count:fresh.length};
+  }
+  const has=id=>pet().equipped.includes(id);
+
+  /* ---------- drawing ---------- */
   const W=()=>FR.idle[0].length*S, Hh=()=>FR.idle.length*S, DW=()=>FR.doorClosed[0].length*S, CWd=()=>FR.cart[0].length*S;
-  function paint(ctx, rows, flip){
+  function paint(ctx, rows, flip, overlays){
     const w=rows[0].length, h=rows.length;
     if(ctx.canvas.width!==w*S||ctx.canvas.height!==h*S){ ctx.canvas.width=w*S; ctx.canvas.height=h*S; }
     ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
-    for(let yy=0;yy<h;yy++) for(let xx=0;xx<w;xx++){
-      const c=rows[yy][xx]; if(c==="."||!PAL[c]) continue;
-      ctx.fillStyle=PAL[c]; ctx.fillRect((flip?w-1-xx:xx)*S, yy*S, S, S);
-    }
+    const dot=(xx,yy,c)=>{ if(!PAL[c]) return; ctx.fillStyle=PAL[c]; ctx.fillRect((flip?w-1-xx:xx)*S, yy*S, S, S); };
+    for(let yy=0;yy<h;yy++) for(let xx=0;xx<w;xx++){ const c=rows[yy][xx]; if(c!==".") dot(xx,yy,c); }
+    (overlays||[]).forEach(o=>o.px.forEach(([xx,yy,c])=>dot(xx, yy+(o.head && frame==="bow"?2:0), c)));
+  }
+  function overlays(){
+    const o=[]; if(!state || !state.pet) return o;
+    const st=stats();
+    if(st.mood<35 && frame!=="bow") o.push(OV.frown);
+    ["flower","goldcap","monocle"].forEach(id=>{ if(has(id)) o.push(OV[id]); });
+    return o;
   }
   function bounds(){
     const m=document.querySelector("main").getBoundingClientRect();
     const min=Math.max(8,m.left+8), max=Math.max(min,Math.min(window.innerWidth,m.right)-W()-8);
     return {min,max};
   }
+  function hopY(){ const t=(Date.now()-hopAt)/450; return t>=0&&t<1 ? -Math.round(Math.sin(t*Math.PI)*14) : 0; }
   function place(){
-    spr.style.transform="translateX("+Math.round(x)+"px)";
+    spr.style.transform="translate("+Math.round(x)+"px,"+hopY()+"px)";
     if(doorX!=null) door.style.transform="translateX("+Math.round(doorX)+"px)";
     if(cartX!=null){
       cart.style.transform="translateX("+Math.round(cartX)+"px)";
@@ -1291,28 +1391,52 @@ const Doorman=(()=>{
     }
     if(!bubble.hidden){
       const bw=bubble.offsetWidth||200;
-      let bx=x+W()/2-bw/2; bx=Math.max(8,Math.min(window.innerWidth-bw-8,bx));
+      const vw=document.documentElement.clientWidth||window.innerWidth;
+      let bx=x+W()/2-bw/2; bx=Math.max(8,Math.min(vw-bw-8,bx));
       bubble.style.transform="translateX("+Math.round(bx)+"px)";
       bubble.style.setProperty("--tail", Math.max(12,Math.min(bw-12,Math.round(x+W()/2-bx)))+"px");
       bubble.style.bottom="calc(env(safe-area-inset-bottom,0px) + "+(Hh()+10)+"px)";
     }
+    floats.forEach(f=>{ f.el.style.transform="translate("+Math.round(x+W()/2-f.el.offsetWidth/2+(f.dx||0))+"px,"+Math.round(-f.rise)+"px)"; f.el.style.bottom="calc(env(safe-area-inset-bottom,0px) + "+(Hh()+4)+"px)"; });
   }
-  function setFrame(f, force){ if(!force && f===frame) return; frame=f; paint(sctx, FR[f], dir<0); }
-  function face(d){ if(d!==dir){ dir=d; setFrame(frame,true); } }
+  function setFrame(f, force){ if(!force && f===frame) return; frame=f; paint(sctx, FR[f], dir<0, overlays()); }
+  const redraw=()=>setFrame(frame||"idle",true);
+  function face(d){ if(d!==dir){ dir=d; redraw(); } }
+  function float(text, cls){
+    const e=el("div",{class:"dm-float"+(cls?" "+cls:""),"aria-hidden":"true",text}); root.append(e);
+    floats.push({el:e, born:Date.now(), rise:0, dx:cls==="z"?8:0}); place();
+  }
+  function drawPlant(){
+    if(!plant) return;
+    plant.hidden=!has("plant"); if(plant.hidden) return;
+    paint(pctx, PLANT, false); const m=document.querySelector("main").getBoundingClientRect();
+    plant.style.transform="translateX("+Math.round(Math.max(4,m.left+6))+"px)";
+  }
+  function chime(){
+    try{
+      const A=window.AudioContext||window.webkitAudioContext; if(!A) return;
+      const ac=chime.ac||(chime.ac=new A()); const t=ac.currentTime;
+      [[1320,0],[1760,0.12]].forEach(([f,d])=>{ const o=ac.createOscillator(), g=ac.createGain(); o.type="sine"; o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t+d); g.gain.exponentialRampToValueAtTime(0.18,t+d+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.6);
+        o.connect(g); g.connect(ac.destination); o.start(t+d); o.stop(t+d+0.65); });
+    }catch(e){}
+  }
 
+  /* ---------- speech & panel ---------- */
   function say(text, opts){
     opts=opts||{};
     if(!enabled || mode==="off") return;
     const now=Date.now();
-    if(!opts.force && now-lastTalk<1500) return;
-    lastTalk=now;
+    if(!opts.force && (now-lastTalk<1500 || panelOpen)) return;
+    lastTalk=now; panelOpen=!!opts.panel;
+    bubble.classList.toggle("dm-panel", !!opts.panel);
     bubble.replaceChildren(el("span",{text}));
     if(opts.extra) bubble.append(opts.extra);
     bubble.hidden=false; place();
     hideBubbleAt=now+(opts.ms||Math.max(3500, text.length*65));
     if(opts.pose && (mode==="idle" || mode==="walk")){ mode="pose"; target=null; setFrame(opts.pose); timer=now+1300; }
   }
-  const tasks=()=>(state && state.tasks)||[];
+  function closePanel(){ panelOpen=false; bubble.hidden=true; }
   function summary(){
     const t=todayStr(), open=tasks().filter(x=>!x.done);
     const over=open.filter(x=>x.due && x.due<t).length, today=open.filter(x=>x.due===t).length, doing=open.filter(x=>x.doing).length;
@@ -1324,19 +1448,75 @@ const Doorman=(()=>{
     if(doing) parts.push(doing+" in progress");
     return hi+" "+(parts.length ? "On the books: "+parts.join(", ")+"." : open.length ? "Nothing pressing today. How lovely." : "Not a single obligation. I am at your service.");
   }
-  function clicked(){
-    if(mode==="off") return;
-    const box=el("span",{class:"dm-links"},
-      el("a",{href:BOT_URL,target:"_blank",rel:"noopener"},"Talk to me on Telegram →"),
-      el("button",{type:"button",class:"dm-hide",onclick:e=>{ e.stopPropagation(); setEnabled(false); }},"Send on break"));
-    say(summary(),{force:true, ms:9000, pose:mode==="idle"||mode==="walk"?"bow":null, extra:box});
+  const bar=(label,v)=>el("div",{class:"dm-stat"}, el("span",{text:label}), el("span",{class:"dm-bar"}, el("i",{style:"width:"+Math.round(v)+"%"})));
+  function cooldownLeft(at, ms){ const left=at+ms-Date.now(); return left>0 ? left : 0; }
+  const fmtLeft=ms=>{ const m=Math.ceil(ms/60000); return m>=60 ? Math.floor(m/60)+"h "+(m%60)+"m" : m+"m"; };
+  function openPanel(){
+    const st=stats(), lv=levelOf(st.xp), next=LEVELS[lv+1];
+    const coffeeLeft=cooldownLeft(st.coffeeAt, 2*36e5), bellLeft=cooldownLeft(st.bellAt, 30*60e3);
+    const box=el("div",{class:"dm-box"},
+      el("div",{class:"dm-head"}, el("strong",{text:LEVELS[lv][1]+" · Lv "+(lv+1)}), el("span",{class:"dm-tips",text:st.tips+" tips"})),
+      el("div",{class:"dm-xp",text: next ? (next[0]-st.xp)+" more tasks to "+next[1] : "Highest rank in the cosmos"}),
+      bar("Mood",st.mood), bar("Energy",st.energy),
+      el("div",{class:"dm-actions"},
+        el("button",{type:"button",class:"dm-btn",disabled:coffeeLeft?true:false,title:coffeeLeft?"Ready in "+fmtLeft(coffeeLeft):"",onclick:e=>{ e.stopPropagation(); giveCoffee(); }}, coffeeLeft?"Coffee · "+fmtLeft(coffeeLeft):"Give coffee"),
+        el("button",{type:"button",class:"dm-btn",disabled:bellLeft?true:false,onclick:e=>{ e.stopPropagation(); ringBell(); }}, bellLeft?"Bell · "+fmtLeft(bellLeft):"Ring the bell"),
+        el("button",{type:"button",class:"dm-btn",onclick:e=>{ e.stopPropagation(); openShop(); }},"Lobby shop")),
+      el("div",{class:"dm-links"},
+        el("a",{href:BOT_URL,target:"_blank",rel:"noopener"},"Telegram →"),
+        el("button",{type:"button",class:"dm-hide",onclick:e=>{ e.stopPropagation(); closePanel(); }},"Close"),
+        el("button",{type:"button",class:"dm-hide",onclick:e=>{ e.stopPropagation(); setEnabled(false); }},"Send on break")));
+    say(summary(),{force:true, ms:25000, panel:true, pose:mode==="idle"||mode==="walk"?"bow":null, extra:box});
+  }
+  function openShop(){
+    const p=pet();
+    const list=el("div",{class:"dm-shop"}, ...SHOP.map(it=>{
+      const owned=p.owned.includes(it.id), worn=p.equipped.includes(it.id);
+      const btn=owned
+        ? el("button",{type:"button",class:"dm-btn",onclick:e=>{ e.stopPropagation(); toggleWear(it.id); }}, worn?"Remove":"Use")
+        : el("button",{type:"button",class:"dm-btn",disabled:p.tips<it.cost?true:false,onclick:e=>{ e.stopPropagation(); buy(it); }}, it.cost+" tips");
+      return el("div",{class:"dm-item"}, el("div",{}, el("strong",{text:it.name}), el("div",{class:"dm-desc",text:it.desc})), btn);
+    }));
+    const box=el("div",{class:"dm-box"}, el("div",{class:"dm-head"}, el("strong",{text:"Lobby shop"}), el("span",{class:"dm-tips",text:p.tips+" tips"})), list,
+      el("div",{class:"dm-links"}, el("button",{type:"button",class:"dm-hide",onclick:e=>{ e.stopPropagation(); openPanel(); }},"← Back")));
+    say("Earn tips by finishing tasks: +1 each, +1 for high priority, +1 if on time.",{force:true, ms:30000, panel:true, extra:box});
+  }
+  function buy(it){
+    const p=pet(); if(p.tips<it.cost || p.owned.includes(it.id)) return;
+    p.tips-=it.cost; p.owned.push(it.id); if(!p.equipped.includes(it.id)) p.equipped.push(it.id);
+    rebase(p); p.mood=clamp(p.mood+8,0,100); commit(p);
+    redraw(); drawPlant(); if(it.id==="chime") chime(); hopAt=Date.now();
+    openShop(); setTimeout(()=>{ if(panelOpen) return; say(pick(LINES.bought),{force:true}); },0);
+  }
+  function toggleWear(id){
+    const p=pet(); p.equipped = p.equipped.includes(id) ? p.equipped.filter(x=>x!==id) : p.equipped.concat(id);
+    commit(p); redraw(); drawPlant(); openShop();
+  }
+  function giveCoffee(){
+    const p=pet(); if(cooldownLeft(p.coffeeAt,2*36e5)) return;
+    rebase(p); p.energy=clamp(p.energy+40,0,100); p.mood=clamp(p.mood+5,0,100); p.coffeeAt=Date.now(); commit(p);
+    panelOpen=false; float("+40 energy"); hopAt=Date.now(); say(pick(LINES.coffee),{force:true,pose:"bow"}); redraw();
+  }
+  function ringBell(){
+    const p=pet(); if(cooldownLeft(p.bellAt,30*60e3)) return;
+    rebase(p); p.mood=clamp(p.mood+3,0,100); p.bellAt=Date.now(); commit(p);
+    panelOpen=false; chime(); hopAt=Date.now(); say(pick(LINES.bell),{force:true,pose:"wave"}); redraw();
   }
 
-  /* ---- behaviour ---- */
+  /* ---------- behaviour ---------- */
+  const speed=()=>{ if(!state||!state.pet) return 1; const st=stats(); return (st.energy<20?0.6:1)*(st.mood<35?0.75:1); };
   function goIdle(now, a, b){ mode="idle"; setFrame("idle"); timer=now+rnd(a,b); blinkAt=now+rnd(900,2600); }
   function scheduleNext(now){
     if(reduce){ goIdle(now, 15000, 20000); return; }
+    if(panelOpen){ goIdle(now, 1500, 2500); return; } // stay put while his panel is open
+    const st=stats();
+    if(st.energy<20 && Math.random()<0.7){ // dozing off
+      mode="sleep"; setFrame("blink"); timer=now+rnd(6000,11000); float("z","z");
+      if(now-lastTalk>120000 && Math.random()<0.4) say(pick(LINES.tired));
+      return;
+    }
     const r=Math.random(), b=bounds();
+    if(st.mood>80 && r<0.12){ mode="pose"; setFrame("wave"); hopAt=now; timer=now+700; return; }
     if(r<0.5){
       mode="walk";
       let tx=b.min+Math.random()*(b.max-b.min);
@@ -1348,8 +1528,7 @@ const Doorman=(()=>{
     else {
       goIdle(now, 800, 2200);
       if(now-lastTalk>90000 && Math.random()<0.5){
-        const t=todayStr(), over=tasks().some(x=>!x.done && x.due && x.due<t);
-        say(over && Math.random()<0.6 ? pick(LINES.nudge) : pick(LINES.idle));
+        say(st.mood<35 ? pick(LINES.sad) : overdueCount() && Math.random()<0.6 ? pick(LINES.nudge) : pick(LINES.idle));
       }
     }
   }
@@ -1387,7 +1566,7 @@ const Doorman=(()=>{
     setFrame("pushA"); place();
   }
   function endCart(){
-    cart.style.visibility="hidden"; tag.style.visibility="hidden"; cartX=null; bubble.hidden=true;
+    cart.style.visibility="hidden"; tag.style.visibility="hidden"; cartX=null; if(!panelOpen) bubble.hidden=true;
     spr.style.visibility="hidden"; mode="door"; timer=Date.now()+900;
     after=()=>{ const b=bounds(); arriveViaDoor(b.min+Math.random()*(b.max-b.min)); };
   }
@@ -1395,7 +1574,8 @@ const Doorman=(()=>{
   function tick(ts){
     if(mode==="off") return;
     const now=Date.now(), dt=Math.min(0.05,(ts-(last||ts))/1000); last=ts;
-    if(!bubble.hidden && now>hideBubbleAt) bubble.hidden=true;
+    if(!bubble.hidden && now>hideBubbleAt && !(panelOpen && bubble.matches(":hover,:focus-within"))){ bubble.hidden=true; panelOpen=false; }
+    for(let i=floats.length-1;i>=0;i--){ const f=floats[i]; f.rise=(now-f.born)/1600*36; if(now-f.born>1600){ f.el.remove(); floats.splice(i,1); } }
     if(mode==="walk" || mode==="cart"){
       const isCart=mode==="cart";
       if(!isCart){ const b=bounds(); target=Math.max(b.min,Math.min(b.max,target)); }
@@ -1403,14 +1583,16 @@ const Doorman=(()=>{
       if(Math.abs(d)<2){ if(isCart) endCart(); else goIdle(now, 600, 1800); }
       else{
         face(d>0?1:-1);
-        const step=Math.sign(d)*Math.min(Math.abs(d), (isCart?85:60)*dt);
+        const v=(isCart?85:60)*(isCart?1:speed());
+        const step=Math.sign(d)*Math.min(Math.abs(d), v*dt);
         x+=step; if(isCart) cartX+=step;
-        if(now>stepT){ stepOn=!stepOn; stepT=now+150; setFrame(isCart?(stepOn?"pushA":"pushB"):(stepOn?"walkA":"walkB")); }
-        if(isCart && (x>window.innerWidth || x+W()<0)) bubble.hidden=true;
-        place();
+        if(now>stepT){ stepOn=!stepOn; stepT=now+(isCart?150:150/speed()); setFrame(isCart?(stepOn?"pushA":"pushB"):(stepOn?"walkA":"walkB")); }
+        if(isCart && (x>window.innerWidth || x+W()<0) && !panelOpen) bubble.hidden=true;
       }
     } else if(mode==="idle" && frame!=="blink" && now>blinkAt){ setFrame("blink"); blinkAt=now+140; }
     else if(mode==="idle" && frame==="blink" && now>blinkAt){ setFrame("idle"); blinkAt=now+rnd(1800,4200); }
+    else if(mode==="sleep" && Math.random()<dt/2.2) float("z","z");
+    place();
     if(mode!=="walk" && mode!=="cart" && now>timer){
       if(mode==="door"){ if(after){ const f=after; f(); } else goIdle(now, 500, 1200); }
       else scheduleNext(now);
@@ -1422,37 +1604,60 @@ const Doorman=(()=>{
     root=el("div",{id:"dm"});
     door=el("canvas",{class:"dm-door","aria-hidden":"true"});
     cart=el("canvas",{class:"dm-cart","aria-hidden":"true"});
+    plant=el("canvas",{class:"dm-plant","aria-hidden":"true"}); plant.hidden=true;
     tag=el("div",{class:"dm-tag","aria-hidden":"true"});
-    spr=el("canvas",{class:"dm-sprite",role:"button",tabindex:"0","aria-label":"The Doorman: show today's summary"});
+    spr=el("canvas",{class:"dm-sprite",role:"button",tabindex:"0","aria-label":"The Doorman: open his panel"});
     bubble=el("div",{class:"dm-bubble",role:"status","aria-live":"polite"}); bubble.hidden=true;
-    spr.addEventListener("click",clicked);
-    spr.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); clicked(); } });
-    root.append(door,cart,tag,spr,bubble); document.body.append(root);
-    sctx=spr.getContext("2d"); dctx=door.getContext("2d"); cctx=cart.getContext("2d");
+    spr.addEventListener("click",()=>{ if(mode!=="off") (panelOpen ? closePanel() : openPanel()); });
+    spr.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); panelOpen ? closePanel() : openPanel(); } });
+    root.append(plant,door,cart,tag,spr,bubble); document.body.append(root);
+    sctx=spr.getContext("2d"); dctx=door.getContext("2d"); cctx=cart.getContext("2d"); pctx=plant.getContext("2d");
     door.style.visibility="hidden"; cart.style.visibility="hidden"; tag.style.visibility="hidden";
-    window.addEventListener("resize",()=>{ const ns=scaleFor(); if(ns!==S){ S=ns; setFrame(frame||"idle",true); } if(mode!=="cart"){ const b=bounds(); x=Math.max(b.min,Math.min(b.max,x)); } place(); });
+    window.addEventListener("resize",()=>{ const ns=scaleFor(); if(ns!==S){ S=ns; redraw(); } if(mode!=="cart"){ const b=bounds(); x=Math.max(b.min,Math.min(b.max,x)); } drawPlant(); place(); });
   }
   const scaleFor=()=>window.innerWidth<420?2:3;
   function setEnabled(on){
     enabled=on; try{ localStorage.setItem(PREF,on?"on":"off"); }catch(e){}
     const btn=$id("dmToggle"); if(btn) btn.textContent=on?"Hide the Doorman":"Call the Doorman";
-    if(on){ start(true); } else { mode="off"; if(root) root.hidden=true; }
+    if(on){ start(true); } else { mode="off"; panelOpen=false; if(root) root.hidden=true; }
   }
   function start(greet){
     if(!enabled) return;
     if(!root) build();
     const wasRunning = mode!=="off";
     root.hidden=false; S=scaleFor();
-    const b=bounds(); x=b.max; dir=-1; setFrame("idle",true);
+    const b=bounds(); x=b.max; dir=-1;
     spr.style.visibility="visible"; door.style.visibility="hidden"; cart.style.visibility="hidden"; tag.style.visibility="hidden";
     doorX=null; cartX=null; after=null;
-    goIdle(Date.now(), 1800, 2600); last=0; place();
+    goIdle(Date.now(), 1800, 2600); redraw(); drawPlant(); last=0; place();
+    lastLevel=levelOf(pet().xp);
     if(!wasRunning) requestAnimationFrame(tick);
-    setTimeout(()=>{ if(mode==="off") return; const t=todayStr(), over=tasks().some(z=>!z.done && z.due && z.due<t); say(summary(),{force:true,pose:"bow",ms:6500}); if(over) setTimeout(()=>say(pick(LINES.nudge),{force:true}),7500); }, greet===true?300:1200);
+    setTimeout(()=>{
+      if(mode==="off") return;
+      const got=awardPending();
+      say(summary()+(got?" You earned "+got.tips+" tips while I was away.":""),{force:true,pose:"bow",ms:7000});
+      if(overdueCount()) setTimeout(()=>say(pick(LINES.nudge),{force:true}),8000);
+    }, greet===true?300:1200);
+  }
+  // called on every app render: pays out tasks finished anywhere (site, other device, Telegram)
+  function refresh(){
+    if(!state || !state.tasks || mode==="off") return;
+    const got=awardPending();
+    if(got){ reactPaid(got); }
+  }
+  function reactPaid(got){
+    float("+"+got.tips+" tip"+(got.tips===1?"":"s"));
+    hopAt=Date.now(); if(has("chime")) chime();
+    const lv=levelOf(pet().xp);
+    if(lv>lastLevel && lastLevel>=0){ lastLevel=lv; setTimeout(()=>say(LEVELS[lv][1]+"! "+pick(LINES.levelUp),{force:true,pose:"bow"}),1600); }
+    lastLevel=lv; redraw();
   }
   function react(kind, label){
     if(!enabled || mode==="off") return;
-    if(kind==="done"){ const left=tasks().filter(t=>!t.done).length; say(pick(left?LINES.done:LINES.allDone),{pose:"bow"}); }
+    if(kind==="done"){
+      const got=awardPending(); if(got) reactPaid(got);
+      const left=tasks().filter(t=>!t.done).length; say(pick(left?LINES.done:LINES.allDone),{pose:"bow"});
+    }
     else if(kind==="deleted"){
       if(mode==="cart") return;
       say(pick(LINES.deleted),{force:true});
@@ -1460,7 +1665,7 @@ const Doorman=(()=>{
     }
     else if(LINES[kind]) say(pick(LINES[kind]),{pose:"wave"});
   }
-  return {start, react, setEnabled, isEnabled:()=>enabled};
+  return {start, react, refresh, setEnabled, isEnabled:()=>enabled};
 })();
 
 $id("dmToggle").textContent=Doorman.isEnabled()?"Hide the Doorman":"Call the Doorman";
