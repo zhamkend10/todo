@@ -13,6 +13,9 @@
   --t-red:#FFE2DD; --t-red-ink:#5D1715;
   --t-orange:#FADEC9; --t-orange-ink:#49290E;
   --t-blue:#D3E5EF; --t-blue-ink:#183347;
+  --t-green:#DBEDDB; --t-green-ink:#1C3829;
+  --g-gray:rgba(227,226,224,.3); --g-blue:rgba(211,229,239,.4); --g-green:rgba(219,237,219,.4);
+  --card-hover:#FAFAF9; --card-shadow:rgba(15,15,15,.1) 0 0 0 1px, rgba(15,15,15,.1) 0 2px 4px;
   --shadow:rgba(15,15,15,.05) 0 0 0 1px, rgba(15,15,15,.1) 0 3px 6px, rgba(15,15,15,.2) 0 9px 24px;
   --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji";
   color-scheme:light;
@@ -29,6 +32,9 @@
     --t-red:#6E3630; --t-red-ink:rgba(255,255,255,.88);
     --t-orange:#854C1D; --t-orange-ink:rgba(255,255,255,.88);
     --t-blue:#28456C; --t-blue-ink:rgba(255,255,255,.88);
+    --t-green:#2B593F; --t-green-ink:rgba(255,255,255,.88);
+    --g-gray:rgba(255,255,255,.03); --g-blue:rgba(40,69,108,.28); --g-green:rgba(43,89,63,.28);
+    --card-hover:#2C2C2C; --card-shadow:rgba(15,15,15,.1) 0 0 0 1px, rgba(15,15,15,.25) 0 2px 4px;
     --shadow:rgba(15,15,15,.1) 0 0 0 1px, rgba(15,15,15,.2) 0 3px 6px, rgba(15,15,15,.4) 0 9px 24px;
     color-scheme:dark;
   }
@@ -41,6 +47,9 @@
   --t-red:#6E3630; --t-red-ink:rgba(255,255,255,.88);
   --t-orange:#854C1D; --t-orange-ink:rgba(255,255,255,.88);
   --t-blue:#28456C; --t-blue-ink:rgba(255,255,255,.88);
+    --t-green:#2B593F; --t-green-ink:rgba(255,255,255,.88);
+    --g-gray:rgba(255,255,255,.03); --g-blue:rgba(40,69,108,.28); --g-green:rgba(43,89,63,.28);
+    --card-hover:#2C2C2C; --card-shadow:rgba(15,15,15,.1) 0 0 0 1px, rgba(15,15,15,.25) 0 2px 4px;
   --shadow:rgba(15,15,15,.1) 0 0 0 1px, rgba(15,15,15,.2) 0 3px 6px, rgba(15,15,15,.4) 0 9px 24px;
   color-scheme:dark;
 }
@@ -78,7 +87,7 @@ aside{background:var(--side);border-right:1px solid var(--line);padding:12px 8px
 main{padding:0 96px 120px;min-width:0}
 .sheet{max-width:900px;margin:0 auto;padding-top:72px}
 .page-icon{font-size:64px;line-height:1;margin:0 0 14px -2px;user-select:none}
-.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 h1{font-weight:700;font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}
 .progress{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;margin-top:6px}
 .bar{height:4px;background:var(--active);border-radius:2px;margin-top:8px;overflow:hidden;width:200px;max-width:100%}
@@ -188,6 +197,44 @@ h1{font-weight:700;font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0
 .link-btn{display:block;margin:12px auto 0;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .gate[hidden],.app[hidden]{display:none}
 
+/* view tabs */
+.views{display:flex;gap:2px;margin-top:16px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.views button{position:relative;border:0;background:none;padding:4px 8px;border-radius:4px;color:var(--muted);font-size:14px}
+.views button:hover{background:var(--hover)}
+.views button[aria-selected="true"]{color:var(--ink);font-weight:500}
+.views button[aria-selected="true"]::after{content:"";position:absolute;left:8px;right:8px;bottom:-7px;height:2px;border-radius:1px;background:var(--ink)}
+
+/* status tags */
+.tag.status::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.7;margin-right:5px}
+.tag.s-doing{background:var(--t-blue);color:var(--t-blue-ink)}
+.tag.s-done{background:var(--t-green);color:var(--t-green-ink)}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:10px;margin-top:14px;overflow-x:auto;padding-bottom:8px;align-items:start}
+.col{display:flex;flex-direction:column;gap:6px;min-height:140px;padding:8px;border-radius:8px;background:var(--g-gray);transition:box-shadow .1s}
+.col.s-doing{background:var(--g-blue)}
+.col.s-done{background:var(--g-green)}
+.col.drop-over{box-shadow:inset 0 0 0 2px var(--accent)}
+.col-head{display:flex;align-items:center;gap:8px;padding:2px 2px 4px}
+.col-count{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.col-cards{display:flex;flex-direction:column;gap:6px}
+.col-add{border:0;background:none;color:var(--faint);text-align:left;padding:5px 6px;border-radius:4px;font-size:14px}
+.col-add:hover{background:var(--hover);color:var(--ink)}
+.col-input{width:100%;border:0;background:var(--paper);box-shadow:var(--card-shadow);border-radius:6px;padding:8px 10px;font-size:14px}
+.card{background:var(--paper);border-radius:6px;box-shadow:var(--card-shadow);padding:8px 10px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card:hover{background:var(--card-hover)}
+.card.open{cursor:default;user-select:text;-webkit-user-select:text}
+.card .card-body{cursor:pointer}
+.card .t-title{font-size:14px}
+.card .meta{margin-top:6px}
+.card.done .t-title{color:var(--done);text-decoration:line-through;text-decoration-color:var(--faint)}
+.card.dragging{opacity:.35}
+.card.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:var(--shadow);opacity:.95}
+.card .details{display:block;margin:10px 0 2px;padding:10px 0 0;border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
+.card .details > label:first-child + input[type=text]{font-size:17px}
+.card .grid3 > div{grid-template-columns:84px minmax(0,1fr)}
+body.is-dragging,body.is-dragging *{cursor:grabbing!important}
+
 @media (min-width:761px) and (max-width:1100px){main{padding:0 48px 120px}}
 @media (max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
@@ -209,6 +256,8 @@ h1{font-weight:700;font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0
   .hint{margin-left:4px}
   .details{margin-left:0}
   .grid3 > div{grid-template-columns:100px minmax(0,1fr)}
+  .board{grid-template-columns:repeat(3,82vw);scroll-snap-type:x proximity;margin-right:-16px;padding-right:16px}
+  .col{scroll-snap-align:start}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -277,6 +326,10 @@ h1{font-weight:700;font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0
           <div class="list-actions" id="listActions"></div>
         </div>
       </div>
+      <div class="views" role="tablist" aria-label="Вид">
+        <button type="button" role="tab" data-layout="list" aria-selected="true">☰ Список</button>
+        <button type="button" role="tab" data-layout="board" aria-selected="false">▦ Доска</button>
+      </div>
 
       <form class="composer" id="composer" autocomplete="off">
         <input class="title-in" id="newTitle" placeholder="Новая задача…" maxlength="300" aria-label="Новая задача">
@@ -290,8 +343,10 @@ h1{font-weight:700;font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0
         <select id="newList" aria-label="Список"></select>
         <button class="add-btn" type="submit">Добавить</button>
       </form>
-      <p class="hint">Можно писать прямо в названии: «завтра», «сегодня», «!!!» — высокий приоритет, «!!» — средний, «!» — низкий.</p>
+      <p class="hint">Можно писать прямо в названии: «завтра», «сегодня», «!!!» — высокий приоритет, «!!» — средний, «!» — низкий. Вставьте список — каждая строка станет отдельной задачей.</p>
 
+      <div class="board" id="board" hidden></div>
+      <div id="listWrap">
       <ul class="tasks" id="activeList"></ul>
       <div id="emptyBox"></div>
 
@@ -300,6 +355,7 @@ h1{font-weight:700;font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0
         <button class="ghost" id="clearDone" type="button">Удалить выполненные</button>
       </div>
       <ul class="tasks" id="doneList" hidden></ul>
+      </div>
     </div>
   </main>
 </div>
@@ -466,7 +522,7 @@ function normalize(s){
   s.tasks.forEach(t=>{
     if(!Array.isArray(t.subtasks)) t.subtasks=[];
     if(!t.listId || !s.lists.find(l=>l.id===t.listId)) t.listId="inbox";
-    t.prio=Number(t.prio)||0; t.u=Number(t.u)||0; t.createdAt=Number(t.createdAt)||0;
+    t.prio=Number(t.prio)||0; t.u=Number(t.u)||0; t.createdAt=Number(t.createdAt)||0; t.doing=!!t.doing && !t.done;
   });
   s.lists.sort((a,b)=> a.id==="inbox"?-1 : b.id==="inbox"?1 : (a.c-b.c) || (a.id<b.id?-1:1));
   s.tasks.sort((a,b)=>(a.createdAt-b.createdAt) || (a.id<b.id?-1:1));
@@ -489,9 +545,10 @@ const touch = x => { x.u = now(); };
 
 let state;
 try { state = normalize(JSON.parse(localStorage.getItem(LS_KEY))); } catch(e){ state = freshState(); }
-let ui = { view:"all", showDone:false };
+let ui = { view:"all", showDone:false, layout:"list" };
 try { Object.assign(ui, JSON.parse(localStorage.getItem(LS_UI))||{}); } catch(e){}
 let openId=null, query="", justDone=null, focusSub=false;
+let drag=null, suppressClick=false, colAdding=null, lastTs=0;
 
 /* ================= sync ================= */
 let remoteSha=null, syncing=false, again=false, pushTimer=null, pendingRender=false, started=false;
@@ -513,8 +570,9 @@ async function pull(){
   return {sha:j.sha, state:normalize(JSON.parse(b64ToUtf8(j.content)))};
 }
 function busyEditing(){
+  if(drag) return true;
   const a=document.activeElement;
-  return a && a.closest && a.closest(".tasks") && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+  return !!(a && a.closest && a.closest(".tasks, .board") && /INPUT|TEXTAREA|SELECT/.test(a.tagName));
 }
 function safeRender(){ if(busyEditing()) pendingRender=true; else render(); }
 document.addEventListener("focusout",()=>setTimeout(()=>{ if(pendingRender && !busyEditing()){ pendingRender=false; render(); } },50));
@@ -672,15 +730,20 @@ function renderComposerLists(){
 }
 function findTask(id){ return state.tasks.find(x=>x.id===id); }
 
-function taskNode(t){
-  const li=el("li",{class:"task"+(t.done?" done":"")+(openId===t.id?" open":"")+(justDone===t.id?" just-done":""),"data-id":t.id});
-  const check=el("button",{class:"check",type:"button","data-prio":String(t.prio),"aria-label":t.done?"Отметить как невыполненную":"Отметить как выполненную","aria-pressed":t.done?"true":"false",onclick:()=>toggleDone(t.id)}, checkSvg());
+function metaNode(t, showStatus){
   const meta=el("div",{class:"meta"});
+  if(showStatus && t.doing && !t.done) meta.append(el("span",{class:"tag status s-doing",text:"В работе"}));
   const di=dueInfo(t.done?null:t.due); if(di) meta.append(el("span",{class:"tag "+(di.cls||"date"),text:di.text}));
   if(t.prio && !t.done) meta.append(el("span",{class:"tag p"+t.prio,text:PRIO[t.prio]}));
   if(!ui.view.startsWith("list:")) meta.append(el("span",{class:"tag",text:listName(t.listId)}));
   if(t.subtasks.length){ const d=t.subtasks.filter(s=>s.done).length; meta.append(el("span",{text:"☑ "+d+"/"+t.subtasks.length})); }
   if(t.note) meta.append(el("span",{text:"✎ заметка"}));
+  return meta;
+}
+function taskNode(t){
+  const li=el("li",{class:"task"+(t.done?" done":"")+(openId===t.id?" open":"")+(justDone===t.id?" just-done":""),"data-id":t.id});
+  const check=el("button",{class:"check",type:"button","data-prio":String(t.prio),"aria-label":t.done?"Отметить как невыполненную":"Отметить как выполненную","aria-pressed":t.done?"true":"false",onclick:()=>toggleDone(t.id)}, checkSvg());
+  const meta=metaNode(t, true);
   const body=el("div",{class:"body",role:"button",tabindex:"0","aria-expanded":openId===t.id?"true":"false",onclick:()=>toggleOpen(t.id),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggleOpen(t.id);}}},
     el("div",{class:"t-title",text:t.title}), meta.childNodes.length?meta:null);
   const more=el("button",{class:"icon-btn more",type:"button","aria-label":"Подробнее",onclick:()=>toggleOpen(t.id)},"⋯");
@@ -713,6 +776,8 @@ function detailsNode(t){
   const list=el("select",{}); state.lists.forEach(l=>list.append(el("option",{value:l.id,text:l.name}))); list.value=t.listId;
   list.addEventListener("change",()=>upd(x=>x.listId=list.value));
 
+  const stSel=el("select",{}); STATUSES.forEach(s=>stSel.append(el("option",{value:s.id,text:s.name}))); stSel.value=statusOf(t);
+  stSel.addEventListener("change",()=>setStatus(id, stSel.value));
   const subs=el("ul",{class:"subs"});
   t.subtasks.forEach(s=>{
     const cb=el("input",{type:"checkbox","aria-label":s.title}); cb.checked=!!s.done;
@@ -726,6 +791,7 @@ function detailsNode(t){
   return el("div",{class:"details"},
     el("label",{text:"Название"}), titleIn,
     el("div",{class:"grid3"},
+      el("div",{}, el("label",{text:"Статус"}), stSel),
       el("div",{}, el("label",{text:"Срок"}), due),
       el("div",{}, el("label",{text:"Приоритет"}), prio),
       el("div",{}, el("label",{text:"Список"}), list)),
@@ -749,6 +815,14 @@ function render(){
   const total=inV.length, doneCount=inV.filter(t=>t.done).length;
   $id("progress").textContent = total ? (doneCount+" из "+total+" "+plural(total,"задачи","задач","задач")+" выполнено") : "Пока пусто";
   $id("bar").style.width = total ? (doneCount/total*100)+"%" : "0";
+  const isBoard=ui.layout==="board";
+  document.querySelectorAll(".views [data-layout]").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.layout===ui.layout)));
+  $id("board").hidden=!isBoard; $id("listWrap").hidden=isBoard;
+  if(isBoard){
+    $id("activeList").replaceChildren(); $id("doneList").replaceChildren(); $id("emptyBox").replaceChildren();
+    renderBoard(inV.filter(match));
+  } else {
+  $id("board").replaceChildren();
   $id("activeList").replaceChildren(...active.map(taskNode));
   const empty=$id("emptyBox"); empty.replaceChildren();
   if(!active.length){
@@ -765,14 +839,16 @@ function render(){
   tg.setAttribute("aria-expanded",ui.showDone?"true":"false");
   dl.hidden=!ui.showDone || !done.length;
   dl.replaceChildren(...(ui.showDone?done.map(taskNode):[]));
+  }
   justDone=null;
-  if(focusSub){ focusSub=false; const n=document.querySelector('.task.open .sub-add input'); if(n){ n.focus(); n.scrollIntoView({block:"nearest"}); } }
+  if(focusSub){ focusSub=false; const n=document.querySelector('.open .sub-add input'); if(n){ n.focus(); n.scrollIntoView({block:"nearest"}); } }
+  if(colAdding){ const n=document.querySelector(".col-input"); if(n) n.focus(); }
 }
 
 /* ================= actions ================= */
 function toggleDone(id){
   const t=findTask(id); if(!t) return;
-  t.done=!t.done; t.doneAt=t.done?now():null; touch(t);
+  t.done=!t.done; t.doneAt=t.done?now():null; if(t.done) t.doing=false; touch(t);
   if(t.done){ justDone=id; if(openId===id) openId=null; }
   save(); render();
 }
@@ -809,11 +885,157 @@ $id("composer").addEventListener("submit",e=>{
   const p=parseTitle(tIn.value); if(!p.title){ tIn.focus(); return; }
   const due=dIn.value || p.due || (ui.view==="today"?todayStr():null);
   const prio=Number(pIn.value) || p.prio || 0;
-  const ts=now();
-  state.tasks.push({id:uid(),title:p.title,note:"",done:false,doneAt:null,createdAt:ts,u:ts,due,prio,listId:lIn.value||"inbox",subtasks:[]});
+  addTask(p.title,{due,prio,listId:lIn.value||"inbox"});
   tIn.value=""; dIn.value=""; pIn.value="0";
   save(); render(); tIn.focus();
 });
+/* ---- add helpers ---- */
+function defaultListId(){ return ui.view.startsWith("list:") ? ui.view.slice(5) : "inbox"; }
+function addTask(title, o){
+  o=o||{};
+  const ts=Math.max(now(), lastTs+1); lastTs=ts;
+  const st=o.status||"todo";
+  const t={id:uid(),title,note:"",done:st==="done",doneAt:st==="done"?ts:null,doing:st==="doing",createdAt:ts,u:ts,due:o.due||null,prio:o.prio||0,listId:o.listId||defaultListId(),subtasks:[]};
+  state.tasks.push(t);
+  return t;
+}
+const STATUSES=[{id:"todo",name:"Сделать"},{id:"doing",name:"В работе"},{id:"done",name:"Готово"}];
+const statusOf=t=>t.done?"done":(t.doing?"doing":"todo");
+function setStatus(id, st){
+  const t=findTask(id); if(!t || statusOf(t)===st) return;
+  t.done=st==="done"; t.doneAt=t.done?now():null; t.doing=st==="doing";
+  if(t.done) justDone=id;
+  touch(t); save(); render();
+}
+
+/* ---- paste a list: one line = one task ---- */
+$id("newTitle").addEventListener("paste",e=>{
+  const text=(e.clipboardData||window.clipboardData).getData("text")||"";
+  const lines=text.split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-*•–—]|\d+[.)]|\[[ xX]?\])\s+/,"").trim()).filter(Boolean);
+  if(lines.length<2) return;
+  e.preventDefault();
+  const dIn=$id("newDue"), pIn=$id("newPrio"), lIn=$id("newList");
+  const added=[];
+  lines.forEach(l=>{
+    const p=parseTitle(l); if(!p.title) return;
+    added.push(addTask(p.title,{
+      due: dIn.value || p.due || (ui.view==="today"?todayStr():null),
+      prio: Number(pIn.value) || p.prio || 0,
+      listId: lIn.value || "inbox"
+    }));
+  });
+  if(!added.length) return;
+  save(); render();
+  toast("Добавлено задач: "+added.length, ()=>{
+    const ids=new Set(added.map(t=>t.id)), ts=now();
+    state.tasks=state.tasks.filter(t=>!ids.has(t.id)); ids.forEach(i=>state.deleted[i]=ts);
+    save(); render();
+  });
+});
+
+/* ---- view tabs ---- */
+document.querySelectorAll(".views [data-layout]").forEach(b=>b.addEventListener("click",()=>{
+  ui.layout=b.dataset.layout; openId=null; colAdding=null; saveUI(); render();
+}));
+
+/* ---- board ---- */
+function renderBoard(tasks){
+  const board=$id("board"), keep=board.scrollLeft; board.replaceChildren();
+  STATUSES.forEach(s=>{
+    const items=tasks.filter(t=>statusOf(t)===s.id).sort(s.id==="done" ? (a,b)=>(b.doneAt||0)-(a.doneAt||0) : sortActive);
+    board.append(el("section",{class:"col s-"+s.id,"data-status":s.id,"aria-label":s.name},
+      el("div",{class:"col-head"}, el("span",{class:"tag status s-"+s.id,text:s.name}), el("span",{class:"col-count",text:String(items.length)})),
+      el("div",{class:"col-cards"}, ...items.map(cardNode)),
+      colAddNode(s.id)));
+  });
+  board.scrollLeft=keep;
+}
+function cardNode(t){
+  const card=el("div",{class:"card"+(t.done?" done":"")+(openId===t.id?" open":""),"data-id":t.id});
+  const meta=metaNode(t, false);
+  card.append(el("div",{class:"card-body",role:"button",tabindex:"0","aria-expanded":openId===t.id?"true":"false",
+    onclick:()=>{ if(!suppressClick) toggleOpen(t.id); },
+    onkeydown:e=>{ if(e.target===e.currentTarget && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); toggleOpen(t.id); } }},
+    el("div",{class:"t-title",text:t.title}), meta.childNodes.length?meta:null));
+  if(openId===t.id) card.append(detailsNode(t));
+  card.addEventListener("pointerdown",e=>dragStart(e,card,t.id));
+  card.addEventListener("contextmenu",e=>{ if(drag) e.preventDefault(); });
+  return card;
+}
+function colAddNode(st){
+  if(colAdding!==st) return el("button",{class:"col-add",type:"button",onclick:()=>{ colAdding=st; render(); }},"+ Новая");
+  const inp=el("input",{class:"col-input",placeholder:"Название и Enter",maxlength:"300","aria-label":"Новая задача"});
+  inp.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){ e.preventDefault(); const p=parseTitle(inp.value); if(!p.title) return; addTask(p.title,{due:p.due,prio:p.prio,status:st}); save(); render(); }
+    if(e.key==="Escape"){ colAdding=null; render(); }
+  });
+  inp.addEventListener("blur",()=>setTimeout(()=>{
+    const a=document.activeElement;
+    if(colAdding===st && !(a && a.classList && a.classList.contains("col-input"))){ colAdding=null; render(); }
+  },150));
+  return inp;
+}
+
+/* ---- drag & drop (mouse: drag; touch: long-press then drag) ---- */
+function dragStart(e, card, id){
+  if(drag || (e.pointerType==="mouse" && e.button!==0)) return;
+  if(e.target.closest(".details, input, select, textarea, button")) return;
+  const d={id,card,x:e.clientX,y:e.clientY,pid:e.pointerId,touch:e.pointerType!=="mouse",active:false,timer:null,ghost:null,over:null};
+  drag=d;
+  if(d.touch) d.timer=setTimeout(()=>{ if(drag===d) beginDrag(d); },280);
+  window.addEventListener("pointermove",dragMove,{passive:false});
+  window.addEventListener("pointerup",dragEnd);
+  window.addEventListener("pointercancel",dragCancel);
+}
+function beginDrag(d){
+  d.active=true;
+  const r=d.card.getBoundingClientRect(); d.dx=d.x-r.left; d.dy=d.y-r.top;
+  const g=d.card.cloneNode(true); g.classList.add("ghost"); g.classList.remove("open");
+  g.querySelectorAll(".details").forEach(n=>n.remove()); g.style.width=r.width+"px"; g.setAttribute("aria-hidden","true");
+  document.body.append(g); d.ghost=g;
+  d.card.classList.add("dragging"); document.body.classList.add("is-dragging");
+  if(d.touch && navigator.vibrate) navigator.vibrate(10);
+  placeGhost(d, d.x, d.y);
+}
+function placeGhost(d, x, y){ d.ghost.style.transform="translate("+(x-d.dx)+"px,"+(y-d.dy)+"px) rotate(2deg)"; }
+function dragMove(e){
+  const d=drag; if(!d || e.pointerId!==d.pid) return;
+  if(!d.active){
+    if(Math.hypot(e.clientX-d.x, e.clientY-d.y)<6) return;
+    if(d.touch){ cleanupDrag(); return; }   // finger moved before long-press: it's a scroll
+    beginDrag(d);
+  }
+  e.preventDefault();
+  placeGhost(d, e.clientX, e.clientY);
+  const under=document.elementFromPoint(e.clientX, e.clientY), col=under && under.closest(".col");
+  if(col!==d.over){ if(d.over) d.over.classList.remove("drop-over"); d.over=col; if(col) col.classList.add("drop-over"); }
+  const b=$id("board"), br=b.getBoundingClientRect();
+  if(e.clientX<br.left+40) b.scrollLeft-=14; else if(e.clientX>br.right-40) b.scrollLeft+=14;
+}
+function dragEnd(e){
+  const d=drag; if(!d || e.pointerId!==d.pid) return;
+  const was=d.active, col=d.over;
+  cleanupDrag();
+  if(was){
+    suppressClick=true; setTimeout(()=>{ suppressClick=false; },0);
+    if(col) setStatus(d.id, col.dataset.status);
+  }
+}
+function dragCancel(){ if(drag) cleanupDrag(); }
+function cleanupDrag(){
+  const d=drag; drag=null;
+  window.removeEventListener("pointermove",dragMove,{passive:false});
+  window.removeEventListener("pointerup",dragEnd);
+  window.removeEventListener("pointercancel",dragCancel);
+  if(!d) return;
+  clearTimeout(d.timer);
+  if(d.ghost) d.ghost.remove();
+  d.card.classList.remove("dragging"); if(d.over) d.over.classList.remove("drop-over");
+  document.body.classList.remove("is-dragging");
+  if(pendingRender && !busyEditing()){ pendingRender=false; render(); }
+}
+document.addEventListener("touchmove",e=>{ if(drag && drag.active) e.preventDefault(); },{passive:false});
+
 $id("newListInput").addEventListener("keydown",e=>{
   if(e.key==="Enter"){ const v=e.target.value.trim(); if(v){ addList(v); e.target.value=""; $id("newListBox").hidden=true; } }
   if(e.key==="Escape"){ $id("newListBox").hidden=true; }
