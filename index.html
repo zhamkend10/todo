@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Tasks</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -62,8 +62,8 @@
 }
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overflow-x:hidden}
+body{overflow-x:hidden;max-width:100vw;margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 ::selection{background:var(--accent-soft)}
@@ -292,6 +292,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 
 @media (min-width:761px) and (max-width:1100px){main{padding:0 48px 120px}}
 @media (max-width:760px){
+  /* iOS zooms in on inputs smaller than 16px; keep every field at 16px on phones */
+  input,select,textarea,.composer .title-in,.composer select,.datef .date-txt,.details input[type=text],.details textarea,.details select,.search,.note-body,.col-input{font-size:16px!important}
   .app{grid-template-columns:minmax(0,1fr)}
   aside{min-width:0;overflow:visible;position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px 8px}
   .brand{margin:0 0 6px;padding:4px 4px}
@@ -1463,6 +1465,9 @@ const Doorman=(()=>{
 
 $id("dmToggle").textContent=Doorman.isEnabled()?"Hide the Doorman":"Call the Doorman";
 $id("dmToggle").addEventListener("click",()=>Doorman.setEnabled(!Doorman.isEnabled()));
+
+["gesturestart","gesturechange","gestureend"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{ if(e.touches && e.touches.length>1) e.preventDefault(); },{passive:false});
 
 if(!window.crypto || !crypto.subtle){
   $id("gateLoading").textContent="This browser doesn't support encryption. Open the site over https.";
