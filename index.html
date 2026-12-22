@@ -152,7 +152,8 @@ h1{font-weight:700;font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0
 .dm-desc{font-size:12px;color:var(--muted)}
 .dm-cart{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);image-rendering:pixelated;pointer-events:none;z-index:15}
 .dm-tag{position:fixed;left:0;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#F4E6C2;color:#5A3A2A;border:1px solid #C9A25A;border-radius:4px;padding:1px 6px;font-size:11.5px;font-weight:500;pointer-events:none;z-index:15}
-.dm-sprite{cursor:pointer;touch-action:manipulation}
+.dm-sprite{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dm-sprite.dm-held{cursor:grabbing}
 .dm-sprite:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .dm-bubble{position:fixed;left:0;max-width:min(260px,calc(100vw - 16px));background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13.5px;line-height:1.4;box-shadow:var(--shadow);z-index:16}
 .dm-bubble::after{content:"";position:absolute;bottom:-6px;left:calc(var(--tail,50%) - 6px);border:6px solid transparent;border-top-color:var(--paper);border-bottom:0}
@@ -1288,7 +1289,9 @@ const Doorman=(()=>{
     coffee:["Ahh. Exquisite. I am at your service.","You spoil the help, Dias.","Now *that* is service."],
     bell:["Ding! Front desk, at your service.","You rang?","Ding-ding! How may I help?"],
     levelUp:["A promotion! The Baroness recognizes your diligence. And mine.","New title, same impeccable service."],
-    bought:["How lovely. I'll wear it with pride.","A fine choice, Dias.","You shouldn't have. Truly."]
+    bought:["How lovely. I'll wear it with pride.","A fine choice, Dias.","You shouldn't have. Truly."],
+    lifted:["Oh! Careful with the uniform!","Whoa — I'm not luggage, Dias!","Put me down, please. Gently.","A lift? How... unexpected."],
+    landed:["I'm fine. Perfectly fine.","Stuck the landing.","At The Baroness, we always land on our feet.","Let's not do that again. Or let's. Your call."]
   };
   const LEVELS=[[0,"Bellhop"],[5,"Doorman"],[15,"Head Doorman"],[30,"Concierge"],[50,"Grand Concierge"],[80,"Cosmic Concierge"]];
   const SHOP=[
@@ -1308,7 +1311,8 @@ const Doorman=(()=>{
   const PLANT=["....vV....","...vVvV...",".vVvvVvV..","vVvVvvVvV.",".vVvVvVv..","..vVvVv...","...vVv....","....V.....","..oooooo..","..onnnno..","..onnnno..","...onno...","...oooo..."];
 
   let root, spr, door, cart, tag, bubble, plant, sctx, dctx, cctx, pctx, S=3, x=200, dir=-1, frame="", mode="off", target=null, timer=0, last=0, stepT=0, stepOn=false,
-      lastTalk=0, hideBubbleAt=0, doorX=null, cartX=null, after=null, blinkAt=0, enabled=true, hopAt=0, floats=[], panelOpen=false, lastLevel=-1;
+      lastTalk=0, hideBubbleAt=0, doorX=null, cartX=null, after=null, blinkAt=0, enabled=true, hopAt=0, floats=[], panelOpen=false, lastLevel=-1,
+      liftY=0, vy=0, drag=null, noClick=false, dropFrom=0;
   try{ enabled=localStorage.getItem(PREF)!=="off"; }catch(e){}
 
   /* ---------- pet state (synced inside the tasks file) ---------- */
@@ -1383,7 +1387,7 @@ const Doorman=(()=>{
   }
   function hopY(){ const t=(Date.now()-hopAt)/450; return t>=0&&t<1 ? -Math.round(Math.sin(t*Math.PI)*14) : 0; }
   function place(){
-    spr.style.transform="translate("+Math.round(x)+"px,"+hopY()+"px)";
+    spr.style.transform="translate("+Math.round(x)+"px,"+(hopY()-Math.round(liftY))+"px)";
     if(doorX!=null) door.style.transform="translateX("+Math.round(doorX)+"px)";
     if(cartX!=null){
       cart.style.transform="translateX("+Math.round(cartX)+"px)";
@@ -1395,9 +1399,9 @@ const Doorman=(()=>{
       let bx=x+W()/2-bw/2; bx=Math.max(8,Math.min(vw-bw-8,bx));
       bubble.style.transform="translateX("+Math.round(bx)+"px)";
       bubble.style.setProperty("--tail", Math.max(12,Math.min(bw-12,Math.round(x+W()/2-bx)))+"px");
-      bubble.style.bottom="calc(env(safe-area-inset-bottom,0px) + "+(Hh()+10)+"px)";
+      bubble.style.bottom="calc(env(safe-area-inset-bottom,0px) + "+Math.round(Hh()+10+liftY)+"px)";
     }
-    floats.forEach(f=>{ f.el.style.transform="translate("+Math.round(x+W()/2-f.el.offsetWidth/2+(f.dx||0))+"px,"+Math.round(-f.rise)+"px)"; f.el.style.bottom="calc(env(safe-area-inset-bottom,0px) + "+(Hh()+4)+"px)"; });
+    floats.forEach(f=>{ f.el.style.transform="translate("+Math.round(x+W()/2-f.el.offsetWidth/2+(f.dx||0))+"px,"+Math.round(-f.rise)+"px)"; f.el.style.bottom="calc(env(safe-area-inset-bottom,0px) + "+Math.round(Hh()+4+liftY)+"px)"; });
   }
   function setFrame(f, force){ if(!force && f===frame) return; frame=f; paint(sctx, FR[f], dir<0, overlays()); }
   const redraw=()=>setFrame(frame||"idle",true);
@@ -1553,7 +1557,7 @@ const Doorman=(()=>{
 
   // Deleted task: he wheels it off on a luggage cart, then returns through a door.
   function cartAway(label){
-    if(reduce || mode==="off") return;
+    if(reduce || mode==="off" || mode==="held" || mode==="fall") return;
     after=null; door.style.visibility="hidden"; doorX=null; spr.style.visibility="visible";
     const toRight = x+W()/2 > window.innerWidth/2;
     face(toRight?1:-1);
@@ -1576,7 +1580,13 @@ const Doorman=(()=>{
     const now=Date.now(), dt=Math.min(0.05,(ts-(last||ts))/1000); last=ts;
     if(!bubble.hidden && now>hideBubbleAt && !(panelOpen && bubble.matches(":hover,:focus-within"))){ bubble.hidden=true; panelOpen=false; }
     for(let i=floats.length-1;i>=0;i--){ const f=floats[i]; f.rise=(now-f.born)/1600*36; if(now-f.born>1600){ f.el.remove(); floats.splice(i,1); } }
-    if(mode==="walk" || mode==="cart"){
+    if(mode==="held"){
+      // dangling: legs kick while you carry him
+      if(now>stepT){ stepOn=!stepOn; stepT=now+170; setFrame(stepOn?"walkA":"walkB"); }
+    } else if(mode==="fall"){
+      vy-=2400*dt; liftY+=vy*dt;
+      if(liftY<=0){ liftY=0; if(vy<-480) vy=-vy*0.28; else { vy=0; land(now); } }
+    } else if(mode==="walk" || mode==="cart"){
       const isCart=mode==="cart";
       if(!isCart){ const b=bounds(); target=Math.max(b.min,Math.min(b.max,target)); }
       const d=target-x;
@@ -1593,11 +1603,42 @@ const Doorman=(()=>{
     else if(mode==="idle" && frame==="blink" && now>blinkAt){ setFrame("idle"); blinkAt=now+rnd(1800,4200); }
     else if(mode==="sleep" && Math.random()<dt/2.2) float("z","z");
     place();
-    if(mode!=="walk" && mode!=="cart" && now>timer){
+    if(mode!=="walk" && mode!=="cart" && mode!=="held" && mode!=="fall" && now>timer){
       if(mode==="door"){ if(after){ const f=after; f(); } else goIdle(now, 500, 1200); }
       else scheduleNext(now);
     }
     requestAnimationFrame(tick);
+  }
+
+  /* ---------- picking him up: hold the mouse button (or finger) on him and drag ---------- */
+  function grab(){
+    if(!drag || drag.on || mode==="off" || mode==="cart") return;
+    drag.on=true; noClick=true; clearTimeout(drag.t);
+    if(doorX!=null){ door.style.visibility="hidden"; doorX=null; }
+    after=null; spr.style.visibility="visible";
+    if(panelOpen) closePanel();
+    mode="held"; target=null; vy=0; stepT=0;
+    liftY+=8; drag.oy-=8; // a little hop up so the pickup is visible even without moving
+    spr.classList.add("dm-held");
+    say(pick(LINES.lifted),{force:true,ms:2500});
+    place();
+  }
+  function follow(cx, cy){
+    const vw=document.documentElement.clientWidth||window.innerWidth;
+    x=clamp(cx-drag.ox, 0, Math.max(0,vw-W()));
+    liftY=clamp(window.innerHeight-cy-drag.oy, 0, Math.max(0,window.innerHeight-Hh()));
+    if(drag.lx!=null && Math.abs(cx-drag.lx)>1) face(cx>drag.lx?1:-1);
+    drag.lx=cx;
+    place();
+  }
+  function drop(){
+    spr.classList.remove("dm-held");
+    if(mode!=="held") return;
+    dropFrom=liftY; vy=0; mode="fall"; setFrame("idle");
+  }
+  function land(now){
+    mode="pose"; setFrame("bow"); timer=now+800;
+    if(dropFrom>120) say(pick(LINES.landed),{force:true});
   }
 
   function build(){
@@ -1608,12 +1649,29 @@ const Doorman=(()=>{
     tag=el("div",{class:"dm-tag","aria-hidden":"true"});
     spr=el("canvas",{class:"dm-sprite",role:"button",tabindex:"0","aria-label":"The Doorman: open his panel"});
     bubble=el("div",{class:"dm-bubble",role:"status","aria-live":"polite"}); bubble.hidden=true;
-    spr.addEventListener("click",()=>{ if(mode!=="off") (panelOpen ? closePanel() : openPanel()); });
+    spr.addEventListener("click",()=>{ if(noClick){ noClick=false; return; } if(mode!=="off" && mode!=="held" && mode!=="fall") (panelOpen ? closePanel() : openPanel()); });
+    spr.addEventListener("pointerdown",e=>{
+      if(e.button!==0 || mode==="off" || mode==="cart") return;
+      noClick=false;
+      if(drag) clearTimeout(drag.t);
+      drag={id:e.pointerId, sx:e.clientX, sy:e.clientY, ox:e.clientX-x, oy:(window.innerHeight-e.clientY)-liftY, on:false, lx:null, t:setTimeout(grab,220)};
+      try{ spr.setPointerCapture(e.pointerId); }catch(_){}
+      e.preventDefault();
+    });
+    spr.addEventListener("pointermove",e=>{
+      if(!drag || e.pointerId!==drag.id) return;
+      if(!drag.on && Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy)>4) grab();
+      if(drag && drag.on) follow(e.clientX, e.clientY);
+    });
+    const release=e=>{ if(!drag || e.pointerId!==drag.id) return; clearTimeout(drag.t); const was=drag.on; drag=null; if(was) drop(); };
+    spr.addEventListener("pointerup",release);
+    spr.addEventListener("pointercancel",release);
+    spr.addEventListener("lostpointercapture",release);
     spr.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); panelOpen ? closePanel() : openPanel(); } });
     root.append(plant,door,cart,tag,spr,bubble); document.body.append(root);
     sctx=spr.getContext("2d"); dctx=door.getContext("2d"); cctx=cart.getContext("2d"); pctx=plant.getContext("2d");
     door.style.visibility="hidden"; cart.style.visibility="hidden"; tag.style.visibility="hidden";
-    window.addEventListener("resize",()=>{ const ns=scaleFor(); if(ns!==S){ S=ns; redraw(); } if(mode!=="cart"){ const b=bounds(); x=Math.max(b.min,Math.min(b.max,x)); } drawPlant(); place(); });
+    window.addEventListener("resize",()=>{ const ns=scaleFor(); if(ns!==S){ S=ns; redraw(); } if(mode!=="cart" && mode!=="held" && mode!=="fall"){ const b=bounds(); x=Math.max(b.min,Math.min(b.max,x)); } drawPlant(); place(); });
   }
   const scaleFor=()=>window.innerWidth<420?2:3;
   function setEnabled(on){
@@ -1628,7 +1686,7 @@ const Doorman=(()=>{
     root.hidden=false; S=scaleFor();
     const b=bounds(); x=b.max; dir=-1;
     spr.style.visibility="visible"; door.style.visibility="hidden"; cart.style.visibility="hidden"; tag.style.visibility="hidden";
-    doorX=null; cartX=null; after=null;
+    doorX=null; cartX=null; after=null; liftY=0; vy=0; drag=null; spr.classList.remove("dm-held");
     goIdle(Date.now(), 1800, 2600); redraw(); drawPlant(); last=0; place();
     lastLevel=levelOf(pet().xp);
     if(!wasRunning) requestAnimationFrame(tick);
